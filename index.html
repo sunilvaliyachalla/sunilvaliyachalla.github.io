@@ -115,7 +115,35 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--vio2);outline-offse
 .cta{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(22px,4vw,44px);background:linear-gradient(135deg,rgba(124,92,252,.2),rgba(45,212,191,.06)),var(--panel)}
 .cta .btns{justify-self:end}
 footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--edge)}
-@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.clip{display:flex;flex-direction:column;overflow:hidden;margin:0;transition:border-color .2s}
+.clip:hover{border-color:rgba(167,139,250,.45)}
+.clip:target{box-shadow:0 0 0 1.5px rgba(167,139,250,.85),0 0 46px rgba(124,92,252,.4)}
+.clip video{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top;background:#0b0b16;border-bottom:1px solid var(--edge)}
+.clip figcaption{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.clip h3{font-size:17px;font-weight:700;line-height:1.25}
+.clip p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.tag.ai{background:rgba(45,212,191,.14);color:#99f6e4}
+.layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.layer{padding:16px 18px;border-top:3px solid var(--c)}
+.layer b{display:block;font-family:var(--disp);font-size:17px;margin-bottom:4px}
+.layer span{color:var(--mute);font-size:14px;line-height:1.45;display:block}
+.caps{list-style:none;margin:16px 0 0;padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.caps li{display:flex;gap:10px;color:var(--soft);font-size:15px;line-height:1.5}
+.caps li::before{content:"";flex:none;width:7px;height:7px;margin-top:9px;border-radius:50%;background:var(--teal)}
+.caps b{color:var(--ink);font-weight:600}
+.sub2{font-family:var(--disp);font-size:22px;font-weight:700;margin:34px 0 14px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat{padding:18px;display:flex;flex-direction:column;gap:8px}
+.feat h3{font-size:17px;line-height:1.25}
+.feat p{margin:0;color:var(--mute);font-size:15px}
+.feat a{margin-top:auto}
+.badge{align-self:flex-start;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid}
+.badge.done{color:var(--teal);border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.08)}
+.badge.wip{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.clips,.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.layers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.caps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.clips,.feats{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.route::before{display:none}.kit{grid-template-columns:repeat(2,minmax(0,1fr))}.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.hero,.cta,.xp{grid-template-columns:minmax(0,1fr)}.side,.cta .btns{justify-self:start}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.card.wide{grid-column:auto}.links{margin-left:0;width:100%}.hub{padding:14px}.chip{font-size:13px;padding:0 10px;gap:7px}.route,.kit,.more{grid-template-columns:minmax(0,1fr)}}
@@ -125,7 +153,7 @@ footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-t
 <body>
 <nav class="nav"><div class="wrap navin">
   <a class="brand" href="#top"><span class="mono">S</span>Sunil</a>
-  <div class="links"><a href="#experience">Experience</a><a href="#work">Work</a><a href="#process">How I build</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></div>
+  <div class="links"><a href="#experience">Experience</a><a href="#work">Work</a><a href="#demos">Demos</a><a href="#aipg">aipg</a><a href="#process">How I build</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></div>
 </div></nav>
 
 <header class="band" id="top"><div class="wrap">
@@ -186,6 +214,41 @@ footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-t
   <div class="grid" id="grid"></div>
 </div></section>
 
+<section class="band" id="demos"><div class="wrap">
+  <div class="sh">
+    <div>
+      <h2>Talent Pool for Jobs, in action</h2>
+      <p class="sub">Every clip is a recording of an automated Playwright end-to-end test driving the running app: a React front end, a FastAPI back end and PostgreSQL. In these tests a predictable stand-in takes the AI model's place, and every name and company on screen is test data.</p>
+    </div>
+    <div class="filters" id="speed" role="group" aria-label="Playback speed"><button type="button" data-r="0.5" aria-pressed="true">Half speed</button><button type="button" data-r="1" aria-pressed="false">Test speed</button></div>
+  </div>
+  <div class="clips" id="clips"></div>
+</div></section>
+
+<section class="band" id="aipg"><div class="wrap">
+  <div class="sh"><div>
+    <h2>aipg: one database for AI search</h2>
+    <p class="sub">aipg is my own PostgreSQL 18 distribution for AI, RAG and agent workloads, built from the official PostgreSQL source. It keeps four kinds of data in one database, and a Rust extension (pgrx) searches across them in a single SQL call.</p>
+  </div></div>
+  <div class="layers">
+    <div class="layer glass" style="--c:#60a5fa"><b>Relational</b><span>Standard PostgreSQL 18 tables and SQL.</span></div>
+    <div class="layer glass" style="--c:#a78bfa"><b>Vector</b><span>Embeddings and similarity search with pgvector.</span></div>
+    <div class="layer glass" style="--c:#f472b6"><b>Keyword</b><span>BM25 full-text search, Elasticsearch style, with pg_textsearch.</span></div>
+    <div class="layer glass" style="--c:#2dd4bf"><b>Graph</b><span>Property graphs queried with openCypher, through Apache AGE.</span></div>
+  </div>
+  <ul class="caps glass">
+    <li><span><b>Hybrid search in one call:</b> vector and BM25 results fused together, filtered by entities and fields, optionally widened through the graph.</span></li>
+    <li><span><b>Entities:</b> one row per real thing (a skill, an employer, a city), fuzzy look-up that forgives typos, and merging of duplicates with aliases.</span></li>
+    <li><span><b>Typed documents:</b> fields with filter operators, and validation against document types such as a resume.</span></li>
+    <li><span><b>Pattern checks:</b> deterministic extraction and masking of e-mails, phone numbers, links and dates.</span></li>
+    <li><span><b>Privacy:</b> forget a document completely, tenants separated by row-level security, and read-only and writer roles.</span></li>
+    <li><span><b>Thin fork:</b> PostgreSQL core stays untouched, every layer is an extension, so security releases merge cleanly.</span></li>
+  </ul>
+  <h3 class="sub2">What Talent Pool for Jobs builds on aipg</h3>
+  <div class="feats" id="feats"></div>
+  <p class="note">Next on the roadmap: adjacent-skill suggestions in the career coach, graph search tools for the recruiter assistant, long-term assistant memory, organization-private documents with row-level security, and aipg as the default database.</p>
+</div></section>
+
 <section class="band" id="process"><div class="wrap">
   <div class="sh"><div><h2>Spec first, then code</h2><p class="sub">Several of these apps were built spec-driven: the requirements are written and agreed before any code exists, so the AI and I build against the same target.</p></div></div>
   <div class="route">
@@ -224,7 +287,7 @@ footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-t
 <script>
 {
 const P=[
-{s:'talentpoolforjob',n:'Talent Pool for Jobs',k:'Talent pool',g:'people',m:'net',c:'#a78bfa',d:'A hiring platform that keeps a pool of candidates and uses AI to help match people with job openings.'},
+{s:'talentpoolforjob',n:'Talent Pool for Jobs',k:'Talent pool',g:'people',m:'net',c:'#a78bfa',v:1,d:'A hiring platform that keeps a pool of candidates and uses AI to help match people with job openings.'},
 {s:'aidiseaseprediction',n:'AI Disease Prediction',k:'Disease AI',g:'health',m:'line',c:'#2dd4bf',d:'Takes health inputs and returns an AI-driven prediction of likely conditions, to support early checks.'},
 {s:'customersupport',r:'customersupport-',n:'AI Customer Support',k:'Support AI',g:'ai',m:'net',c:'#f472b6',d:'An AI assistant that answers customer questions and helps support agents resolve tickets faster.'},
 {s:'ai-service',n:'AI Service',k:'AI service',g:'ai',m:'net',c:'#60a5fa',d:'A reusable backend service that wraps LLM calls, so other apps can add AI features through one API.'},
@@ -280,7 +343,42 @@ const art=(p,i,W=320)=>{
 };
 
 const grid=document.getElementById('grid');
-grid.innerHTML=P.map((p,i)=>`<article class="card glass" id="p-${p.s}" data-g="${p.g}">${art(p,i)}<div class="cb"><h3>${p.n}</h3><p>${p.d}</p><div class="tags"><span class="tag">AI-integrated</span><span class="tag">${gn[p.g]}</span></div><a class="repo" href="${GH}${p.r||p.s}" target="_blank" rel="noopener">View code on GitHub →</a></div></article>`).join('');
+grid.innerHTML=P.map((p,i)=>`<article class="card glass" id="p-${p.s}" data-g="${p.g}">${art(p,i)}<div class="cb"><h3>${p.n}</h3><p>${p.d}</p><div class="tags"><span class="tag">AI-integrated</span><span class="tag">${gn[p.g]}</span></div><a class="repo" href="${GH}${p.r||p.s}" target="_blank" rel="noopener">View code on GitHub →</a>${p.v?'<a class="repo" href="#demos">Watch the demo videos ↓</a>':''}</div></article>`).join('');
+
+const MP='media/talentpool/';
+const V=[
+['resume-parsing','Resume upload and AI parsing','A candidate uploads a resume, and a local AI model extracts skills and experience in the background.','Candidate portal'],
+['review-extraction','Reviewing what the AI found','Every extracted value shows its evidence. The candidate accepts, edits or rejects it before it reaches the profile.','Candidate portal'],
+['resume-cross-check','Resume cross-check','aipg re-reads the resume. A phone number the AI missed sends the parse to review, with the reason shown.','Candidate portal',1],
+['career-coach','Career coach','Jobs that suit the profile, with the reasons, and what to add to fit a job better.','Candidate portal'],
+['job-requirements','AI-drafted job requirements','A recruiter writes a job description. The local model proposes structured requirements, applied only when the recruiter copies them in.','Recruiter portal'],
+['plain-language-search','Plain-language talent search','A recruiter describes who they need in plain words, and the AI turns it into filters over candidates who opted in.','Recruiter portal'],
+['match-center','Match Center','Candidates ranked for a job, with the arithmetic behind every score.','Recruiter portal'],
+['talent-graph-explorer','Talent graph explorer','Skills and places as entities, widened to related skills through the graph, with why each candidate matched.','Recruiter portal',1],
+['skill-graph-why','Skill-graph match reasons','Matching runs, and each candidate gets a skill-graph explanation of how they cover the job\'s skills.','Recruiter portal',1]
+];
+document.getElementById('clips').innerHTML=V.map(([f,t,d,w,a])=>`<figure class="clip glass" id="v-${f}"><video src="${MP}${f}.mp4" poster="${MP}${f}.jpg" muted loop playsinline controls preload="metadata" aria-label="Demo video: ${t}"></video><figcaption><h3>${t}</h3><p>${d}</p><div class="tags"><span class="tag">${w}</span>${a?'<span class="tag ai">aipg</span>':''}</div></figcaption></figure>`).join('');
+const vids=[...document.querySelectorAll('.clip video')];
+let rate=.5;
+const setRate=v=>{v.defaultPlaybackRate=rate;v.playbackRate=rate};
+vids.forEach(v=>{setRate(v);v.addEventListener('loadedmetadata',()=>setRate(v));v.addEventListener('play',()=>setRate(v))});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.4});
+  vids.forEach(v=>io.observe(v));
+}
+const sp=document.getElementById('speed');
+sp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;sp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));vids.forEach(setRate)});
+
+const F=[
+['Talent knowledge base','Opted-in candidate profiles become documents, passages and entities in aipg, kept apart from the main database. Contact details never go in, and people are never graph nodes.','done'],
+['Graph-aware talent search','One aipg call combines vector and keyword search, required skills, filters such as years and city, and optional widening to related skills.','done'],
+['Talent graph explorer','A recruiter screen with fuzzy skill look-up ("Javva" finds Java), a related-skills switch and "Why this candidate" with the evidence.','done','talent-graph-explorer'],
+['Retrieval evaluation','A test bench that compares the current search with aipg search on a golden set: recall, ranking quality, speed and zero filter violations.','done'],
+['Skill-graph match reasons','Jobs live in the knowledge base too. The Match Center shows, for each job skill, whether a candidate has it directly, through a related skill, or not.','done','skill-graph-why'],
+['Resume cross-checks','aipg\'s pattern scanner checks the AI parser\'s e-mails, phones, links and dates. A disagreement sends the parse to review with the reason.','done','resume-cross-check'],
+['Duplicate employers and colleges','A daily report finds look-alikes such as "Northwind Traders" and "Northwind Traders Ltd". An admin merges them or keeps them apart, and every decision is audited.','wip']
+];
+document.getElementById('feats').innerHTML=F.map(([t,d,s,v])=>`<div class="feat glass"><span class="badge ${s}">${s==='done'?'Built':'Being built now'}</span><h3>${t}</h3><p>${d}</p>${v?`<a class="repo" href="#v-${v}">Watch the demo ↑</a>`:''}</div>`).join('');
 
 const cards=[...grid.querySelectorAll('.card')];
 const wide=on=>{cards.forEach((c,i)=>{const w=on&&(i===0||i===cards.length-1);if(c.classList.contains('wide')!==w){c.classList.toggle('wide',w);c.querySelector('.art').outerHTML=art(P[i],i,w?680:320)}})};wide(true);
