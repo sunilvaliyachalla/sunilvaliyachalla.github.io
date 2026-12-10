@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talent Pool Demos</title>
+<meta name="description" content="Talent Pool for Jobs, filmed by its own Playwright end-to-end tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap navin">
+  <a class="brand" href="index.html"><span class="mono">S</span>Sunil</a>
+  <div class="links"><a href="index.html#work">Work</a><a href="demos.html" aria-current="page">Demos</a><a href="aipg.html">aipg</a><a href="index.html#process">How I build</a><a href="index.html#contact">Contact</a></div>
+</div></nav>
+
+<section class="band" id="demos"><div class="wrap">
+  <div class="sh">
+    <div>
+      <h2>Talent Pool for Jobs, in action</h2>
+      <p class="sub">Every clip is a recording of an automated Playwright end-to-end test driving the running app: a React front end, a FastAPI back end and PostgreSQL. In these tests a predictable stand-in takes the AI model's place, and every name and company on screen is test data. The tests click through in seconds, so the clips play slowed down.</p>
+    </div>
+    <div class="filters" id="speed" role="group" aria-label="Playback speed"><button type="button" data-r="0.25" aria-pressed="true">Slow</button><button type="button" data-r="0.5" aria-pressed="false">Half speed</button><button type="button" data-r="1" aria-pressed="false">Test speed</button></div>
+  </div>
+  <div class="clips" id="clips"></div>
+  <a class="repo back" href="index.html#work">← All ten apps</a>
+</div></section>
+
+<footer><div class="wrap">© 2026 Sunil. github.com/sunilvaliyachalla</div></footer>
+<script src="assets/clips.js"></script>
+</body>
+</html>

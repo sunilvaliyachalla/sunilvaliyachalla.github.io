@@ -8,152 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-/* VOICE  occasion: a developer's personal site for recruiters, confident and tidy
-   IDEA   his own "Digital Workspace" canvas from the myportfolio repo: one spec card wired to the apps it produced
-   PICTURE hub canvas: spec.md in the centre, ten app chips wired to it with travelling pulses
-   COLOUR ink #07070f ground, glass panels, violet #7c5cfc / #a78bfa lead, teal #2dd4bf support, pink #f472b6 accent
-   TYPE   Plus Jakarta Sans 700-800 + Inter
-   LAYOUT laptop: name and actions across the top, canvas full width beneath, stats strip; phone: name, canvas as a trunk circuit, stats */
-:root{color-scheme:dark;--bg:#07070f;--panel:rgba(16,16,28,.8);--edge:rgba(255,255,255,.08);--ink:#f4f4f8;--soft:#d2d2de;--mute:#a3a3b8;--vio:#7c5cfc;--vio2:#a78bfa;--teal:#2dd4bf;--disp:'Plus Jakarta Sans',Inter,system-ui,sans-serif}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle,rgba(148,163,184,.09) 1px,transparent 1.3px) 0 0/26px 26px,radial-gradient(60vw 40vw at 88% -10%,rgba(124,92,252,.22),transparent 70%),radial-gradient(50vw 40vw at -10% 70%,rgba(45,212,191,.07),transparent 70%)}
-a{color:inherit}
-h1,h2,h3{font-family:var(--disp);letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
-h2{font-size:clamp(30px,4vw,44px);font-weight:700}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
-.glass{background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),var(--panel);border:1px solid var(--edge);border-radius:16px}
-a:focus-visible,button:focus-visible{outline:2px solid var(--vio2);outline-offset:2px}
-.nav{position:sticky;top:0;z-index:5;background:rgba(7,7,15,.8);backdrop-filter:blur(14px);border-bottom:1px solid var(--edge);padding-inline:max(5vw,16px)}
-.navin{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-block:8px}
-.brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:18px;text-decoration:none;min-height:44px}
-.mono{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#6d5cf6,#a855f7);font-size:16px}
-.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
-.links a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:var(--mute);font-size:15px}
-.links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 40px;align-items:end}
-.hero h1{font-size:clamp(60px,9vw,104px);font-weight:800}
-.lead{font-size:clamp(18px,2vw,22px);line-height:1.45;color:var(--soft);max-width:36ch;margin:14px 0 0}
-.side{display:flex;flex-direction:column;gap:14px;align-items:flex-start;justify-self:end}
-.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);padding:6px 12px;border-radius:999px;border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.08)}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;white-space:nowrap}
-.btn.pri{background:linear-gradient(94deg,#6d5cf6,#8b5cf6 55%,#a855f7);box-shadow:0 10px 30px rgba(124,92,252,.35)}
-.btn.pri:hover{filter:brightness(1.1)}
-.btn.gho{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.14)}
-.btn.gho:hover{background:rgba(255,255,255,.08)}
-.hub{margin-top:28px;border-radius:20px;border:1px solid var(--edge);background:radial-gradient(circle,rgba(148,163,184,.13) 1px,transparent 1.3px) 0 0/22px 22px,rgba(10,10,20,.6);padding:22px}
-.fig{position:relative;height:380px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.w{fill:none;stroke:rgba(167,139,250,.26);stroke-width:1.5}
-.p{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:3 23;animation:flow 2.6s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-26}}
-.chip{position:absolute;display:flex;align-items:center;gap:9px;height:46px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),#10101b;border:1px solid var(--edge);transition:border-color .2s,transform .2s}
-.chip:hover{border-color:rgba(167,139,250,.65);transform:translateY(-1px)}
-.chip i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
-.chip span{overflow:hidden;text-overflow:ellipsis}
-.spec{position:absolute;padding:16px 18px;border-radius:14px;background:linear-gradient(165deg,rgba(124,92,252,.14),rgba(255,255,255,.02)),#0f0f1c;border:1px solid rgba(167,139,250,.5);box-shadow:0 0 46px rgba(124,92,252,.3)}
-.spec-h{display:flex;align-items:center;gap:8px;font:600 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff}
-.spec ul{list-style:none;margin:14px 0 12px;padding:0;display:grid;gap:8px;font-size:14px;color:var(--soft)}
-.spec li{display:flex;gap:9px;align-items:center}
-.spec li::before{content:"";flex:none;width:16px;height:16px;border-radius:4px;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%2307070f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
-.spec-f{font-size:13px;color:var(--vio2);border-top:1px solid var(--edge);padding-top:10px;white-space:nowrap}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
-.stat{padding:16px 18px}
-.stat b{display:block;font-family:var(--disp);font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:700}
-.stat span{color:var(--mute);font-size:14px}
-.sh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
-.sub{color:var(--mute);margin:10px 0 0;max-width:62ch}
-.note{font-size:13px;color:var(--mute);margin:8px 0 0}
-.filters{display:flex;flex-wrap:wrap;gap:8px}
-.filters button{font:inherit;font-size:14px;font-weight:500;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.03);color:var(--mute);cursor:pointer}
-.filters button:hover{color:var(--ink)}
-.filters button[aria-pressed=true]{color:#fff;background:rgba(124,92,252,.22);border-color:rgba(167,139,250,.6)}
-.filters small{margin-left:7px;font-size:13px;opacity:.75}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.card.wide{grid-column:span 2}
-.card{display:flex;flex-direction:column;overflow:hidden;transition:border-color .2s,transform .2s}
-.card:hover{border-color:rgba(167,139,250,.45);transform:translateY(-2px)}
-.card:target{box-shadow:0 0 0 1.5px rgba(167,139,250,.85),0 0 46px rgba(124,92,252,.4)}
-.card[hidden]{display:none}
-.art{display:block;width:100%;height:132px;border-bottom:1px solid var(--edge);background:#0b0b16}
-.cb{padding:16px 18px 10px;display:flex;flex-direction:column;gap:10px;flex:1}
-.card h3{font-size:19px;font-weight:700}
-.card p{margin:0;color:var(--soft);font-size:15px;line-height:1.55}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
-.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--soft);white-space:nowrap}
-.repo{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--vio2);text-decoration:none}
-.repo:hover{color:#fff}
-.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;position:relative}
-.route::before{content:"";position:absolute;left:28px;right:calc(25% - 18px);top:27px;height:2px;background:linear-gradient(90deg,var(--vio),var(--teal))}
-.st .ic{position:relative;z-index:1;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:#11111d;border:1px solid rgba(167,139,250,.5);color:var(--vio2)}
-.st:last-child .ic{border-color:rgba(45,212,191,.6);color:var(--teal)}
-.st h3{font-size:20px;margin:18px 0 8px}
-.st p{margin:0;color:var(--mute);font-size:15px}
-.kit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.grp{padding:18px}
-.grp h3{font-size:17px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.grp h3 i{width:10px;height:10px;border-radius:3px;background:var(--c)}
-.grp div{display:flex;flex-wrap:wrap;gap:6px}
-.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.mr{display:flex;flex-direction:column;gap:2px;padding:14px 16px;text-decoration:none;transition:border-color .2s}
-.mr:hover{border-color:rgba(167,139,250,.45)}
-.mr b{font-size:15px;overflow-wrap:anywhere}
-.mr span{color:var(--mute);font-size:14px}
-.xp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px 48px;padding:clamp(22px,4vw,40px)}
-.xp-l p{color:var(--mute);margin:16px 0 0}
-.xp-r{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.xp-r li{display:flex;gap:14px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--edge)}
-.xp-r i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--c);box-shadow:0 0 12px var(--c)}
-.xp-r h3{font-size:18px;line-height:1.25;margin:0 0 6px}
-.xp-r p{margin:0;color:var(--mute);font-size:15px}
-.cta{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(22px,4vw,44px);background:linear-gradient(135deg,rgba(124,92,252,.2),rgba(45,212,191,.06)),var(--panel)}
-.cta .btns{justify-self:end}
-footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--edge)}
-.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.clip{display:flex;flex-direction:column;overflow:hidden;margin:0;transition:border-color .2s}
-.clip:hover{border-color:rgba(167,139,250,.45)}
-.clip:target{box-shadow:0 0 0 1.5px rgba(167,139,250,.85),0 0 46px rgba(124,92,252,.4)}
-.clip video{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top;background:#0b0b16;border-bottom:1px solid var(--edge)}
-.clip figcaption{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.clip h3{font-size:17px;font-weight:700;line-height:1.25}
-.clip p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
-.tag.ai{background:rgba(45,212,191,.14);color:#99f6e4}
-.layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.layer{padding:16px 18px;border-top:3px solid var(--c)}
-.layer b{display:block;font-family:var(--disp);font-size:17px;margin-bottom:4px}
-.layer span{color:var(--mute);font-size:14px;line-height:1.45;display:block}
-.caps{list-style:none;margin:16px 0 0;padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
-.caps li{display:flex;gap:10px;color:var(--soft);font-size:15px;line-height:1.5}
-.caps li::before{content:"";flex:none;width:7px;height:7px;margin-top:9px;border-radius:50%;background:var(--teal)}
-.caps b{color:var(--ink);font-weight:600}
-.sub2{font-family:var(--disp);font-size:22px;font-weight:700;margin:34px 0 14px}
-.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.feat{padding:18px;display:flex;flex-direction:column;gap:8px}
-.feat h3{font-size:17px;line-height:1.25}
-.feat p{margin:0;color:var(--mute);font-size:15px}
-.feat a{margin-top:auto}
-.badge{align-self:flex-start;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid}
-.badge.done{color:var(--teal);border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.08)}
-.badge.wip{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
-@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.clips,.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.layers{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.caps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.clips,.feats{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.route::before{display:none}.kit{grid-template-columns:repeat(2,minmax(0,1fr))}.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.hero,.cta,.xp{grid-template-columns:minmax(0,1fr)}.side,.cta .btns{justify-self:start}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.card.wide{grid-column:auto}.links{margin-left:0;width:100%}.hub{padding:14px}.chip{font-size:13px;padding:0 10px;gap:7px}.route,.kit,.more{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.p{animation:none}html{scroll-behavior:auto}.card,.chip{transition:none}}
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <nav class="nav"><div class="wrap navin">
   <a class="brand" href="#top"><span class="mono">S</span>Sunil</a>
-  <div class="links"><a href="#experience">Experience</a><a href="#work">Work</a><a href="#demos">Demos</a><a href="#aipg">aipg</a><a href="#process">How I build</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></div>
+  <div class="links"><a href="#experience">Experience</a><a href="#work">Work</a><a href="demos.html">Demos</a><a href="aipg.html">aipg</a><a href="#process">How I build</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></div>
 </div></nav>
 
 <header class="band" id="top"><div class="wrap">
@@ -214,39 +74,15 @@ footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-t
   <div class="grid" id="grid"></div>
 </div></section>
 
-<section class="band" id="demos"><div class="wrap">
-  <div class="sh">
-    <div>
-      <h2>Talent Pool for Jobs, in action</h2>
-      <p class="sub">Every clip is a recording of an automated Playwright end-to-end test driving the running app: a React front end, a FastAPI back end and PostgreSQL. In these tests a predictable stand-in takes the AI model's place, and every name and company on screen is test data. The tests click through in seconds, so the clips play slowed down.</p>
-    </div>
-    <div class="filters" id="speed" role="group" aria-label="Playback speed"><button type="button" data-r="0.25" aria-pressed="true">Slow</button><button type="button" data-r="0.5" aria-pressed="false">Half speed</button><button type="button" data-r="1" aria-pressed="false">Test speed</button></div>
-  </div>
-  <div class="clips" id="clips"></div>
-</div></section>
-
-<section class="band" id="aipg"><div class="wrap">
+<section class="band" id="deep"><div class="wrap">
   <div class="sh"><div>
-    <h2>aipg: a PostgreSQL extension for AI search</h2>
-    <p class="sub">aipg is my own PostgreSQL 18 extension for AI, RAG and agent workloads, written in Rust with pgrx. Working with pgvector, pg_textsearch and Apache AGE, it keeps four kinds of data in one database and searches across them in a single SQL call. It installs into a standard PostgreSQL 18; the same project can also build a complete PostgreSQL distribution from the official source.</p>
+    <h2>Talent Pool for Jobs, in depth</h2>
+    <p class="sub">The hiring platform has two pages of its own: the app filmed by its own end-to-end tests, and aipg, the PostgreSQL extension behind its knowledge graph.</p>
   </div></div>
-  <div class="layers">
-    <div class="layer glass" style="--c:#60a5fa"><b>Relational</b><span>Standard PostgreSQL 18 tables and SQL.</span></div>
-    <div class="layer glass" style="--c:#a78bfa"><b>Vector</b><span>Embeddings and similarity search with pgvector.</span></div>
-    <div class="layer glass" style="--c:#f472b6"><b>Keyword</b><span>BM25 full-text search, Elasticsearch style, with pg_textsearch.</span></div>
-    <div class="layer glass" style="--c:#2dd4bf"><b>Graph</b><span>Property graphs queried with openCypher, through Apache AGE.</span></div>
+  <div class="deep">
+    <a class="dp glass" href="demos.html"><video src="media/talentpool/talent-graph-explorer.mp4" poster="media/talentpool/talent-graph-explorer.jpg" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><div><h3>Demo videos</h3><p>Recordings of automated Playwright tests driving the running app: resume parsing, AI search, matching, the career coach, the assistant and the knowledge graph.</p><span class="repo">Watch the demos →</span></div></a>
+    <a class="dp glass" href="aipg.html"><video src="media/talentpool/adjacent-skills.mp4" poster="media/talentpool/adjacent-skills.jpg" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><div><h3>aipg: a PostgreSQL extension for AI search</h3><p>Vector, keyword and graph search in one database, and the features Talent Pool for Jobs builds on it, each with its demo.</p><span class="repo">Read about aipg →</span></div></a>
   </div>
-  <ul class="caps glass">
-    <li><span><b>Hybrid search in one call:</b> vector and BM25 results fused together, filtered by entities and fields, optionally widened through the graph.</span></li>
-    <li><span><b>Entities:</b> one row per real thing (a skill, an employer, a city), fuzzy look-up that forgives typos, and merging of duplicates with aliases.</span></li>
-    <li><span><b>Typed documents:</b> fields with filter operators, and validation against document types such as a resume.</span></li>
-    <li><span><b>Pattern checks:</b> deterministic extraction and masking of e-mails, phone numbers, links and dates.</span></li>
-    <li><span><b>Privacy:</b> forget a document completely, tenants separated by row-level security, and read-only and writer roles.</span></li>
-    <li><span><b>Thin fork:</b> PostgreSQL core stays untouched, every layer is an extension, so security releases merge cleanly.</span></li>
-  </ul>
-  <h3 class="sub2">What Talent Pool for Jobs builds on aipg</h3>
-  <div class="feats" id="feats"></div>
-  <p class="note">Next on the roadmap: graph search tools for the recruiter assistant, long-term assistant memory, organization-private documents with row-level security, and aipg as the default database.</p>
 </div></section>
 
 <section class="band" id="process"><div class="wrap">
@@ -343,44 +179,8 @@ const art=(p,i,W=320)=>{
 };
 
 const grid=document.getElementById('grid');
-grid.innerHTML=P.map((p,i)=>`<article class="card glass" id="p-${p.s}" data-g="${p.g}">${art(p,i)}<div class="cb"><h3>${p.n}</h3><p>${p.d}</p><div class="tags"><span class="tag">AI-integrated</span><span class="tag">${gn[p.g]}</span></div><a class="repo" href="${GH}${p.r||p.s}" target="_blank" rel="noopener">View code on GitHub →</a>${p.v?'<a class="repo" href="#demos">Watch the demo videos ↓</a>':''}</div></article>`).join('');
+grid.innerHTML=P.map((p,i)=>`<article class="card glass" id="p-${p.s}" data-g="${p.g}">${art(p,i)}<div class="cb"><h3>${p.n}</h3><p>${p.d}</p><div class="tags"><span class="tag">AI-integrated</span><span class="tag">${gn[p.g]}</span></div><a class="repo" href="${GH}${p.r||p.s}" target="_blank" rel="noopener">View code on GitHub →</a>${p.v?'<a class="repo" href="demos.html">Watch the demo videos →</a>':''}</div></article>`).join('');
 
-const MP='media/talentpool/';
-const V=[
-['resume-parsing','Resume upload and AI parsing','A candidate uploads a resume, and a local AI model extracts skills and experience in the background.','Candidate portal'],
-['review-extraction','Reviewing what the AI found','Every extracted value shows its evidence. The candidate accepts, edits or rejects it before it reaches the profile.','Candidate portal'],
-['resume-cross-check','Resume cross-check','aipg re-reads the resume. A phone number the AI missed sends the parse to review, with the reason shown.','Candidate portal',1],
-['career-coach','Career coach','Jobs that suit the profile, with the reasons, and what to add to fit a job better.','Candidate portal'],
-['job-requirements','AI-drafted job requirements','A recruiter writes a job description. The local model proposes structured requirements, applied only when the recruiter copies them in.','Recruiter portal'],
-['plain-language-search','Plain-language talent search','A recruiter describes who they need in plain words, and the AI turns it into filters over candidates who opted in.','Recruiter portal'],
-['match-center','Match Center','Candidates ranked for a job, with the arithmetic behind every score.','Recruiter portal'],
-['talent-graph-explorer','Talent graph explorer','Skills and places as entities, widened to related skills through the graph, with why each candidate matched.','Recruiter portal',1],
-['skill-graph-why','Skill-graph match reasons','Matching runs, and each candidate gets a skill-graph explanation of how they cover the job\'s skills.','Recruiter portal',1],
-['duplicate-organizations','Duplicate organizations','A platform admin builds the report of look-alike employer and college names, merges two spellings into one, and keeps two different colleges apart.','Admin portal',1]
-];
-document.getElementById('clips').innerHTML=V.map(([f,t,d,w,a])=>`<figure class="clip glass" id="v-${f}"><video src="${MP}${f}.mp4" poster="${MP}${f}.jpg" muted loop playsinline controls preload="metadata" aria-label="Demo video: ${t}"></video><figcaption><h3>${t}</h3><p>${d}</p><div class="tags"><span class="tag">${w}</span>${a?'<span class="tag ai">aipg</span>':''}</div></figcaption></figure>`).join('');
-const vids=[...document.querySelectorAll('.clip video')];
-let rate=.25;
-const setRate=v=>{v.defaultPlaybackRate=rate;v.playbackRate=rate};
-vids.forEach(v=>{setRate(v);v.addEventListener('loadedmetadata',()=>setRate(v));v.addEventListener('play',()=>setRate(v))});
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.4});
-  vids.forEach(v=>io.observe(v));
-}
-const sp=document.getElementById('speed');
-sp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;sp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));vids.forEach(setRate)});
-
-const F=[
-['Talent knowledge base','Opted-in candidate profiles become documents, passages and entities in aipg, kept apart from the main database. Contact details never go in, and people are never graph nodes.','done'],
-['Graph-aware talent search','One aipg call combines vector and keyword search, required skills, filters such as years and city, and optional widening to related skills.','done'],
-['Talent graph explorer','A recruiter screen with fuzzy skill look-up ("Javva" finds Java), a related-skills switch and "Why this candidate" with the evidence.','done','talent-graph-explorer'],
-['Retrieval evaluation','A test bench that compares the current search with aipg search on a golden set: recall, ranking quality, speed and zero filter violations.','done'],
-['Skill-graph match reasons','Jobs live in the knowledge base too. The Match Center shows, for each job skill, whether a candidate has it directly, through a related skill, or not.','done','skill-graph-why'],
-['Resume cross-checks','aipg\'s pattern scanner checks the AI parser\'s e-mails, phones, links and dates. A disagreement sends the parse to review with the reason.','done','resume-cross-check'],
-['Duplicate employers and colleges','A daily report finds look-alikes such as "Northwind Traders" and "Northwind Traders Ltd". An admin merges them or keeps them apart, and every decision is audited.','done','duplicate-organizations'],
-['Adjacent-skill suggestions','The career coach suggests skills that people in the pool often list together with yours. A pair counts only when at least 5 people list it, so no single person can be identified.','wip']
-];
-document.getElementById('feats').innerHTML=F.map(([t,d,s,v])=>`<div class="feat glass"><span class="badge ${s}">${s==='done'?'Built':'Being built now'}</span><h3>${t}</h3><p>${d}</p>${v?`<a class="repo" href="#v-${v}">Watch the demo ↑</a>`:''}</div>`).join('');
 
 const cards=[...grid.querySelectorAll('.card')];
 const wide=on=>{cards.forEach((c,i)=>{const w=on&&(i===0||i===cards.length-1);if(c.classList.contains('wide')!==w){c.classList.toggle('wide',w);c.querySelector('.art').outerHTML=art(P[i],i,w?680:320)}})};wide(true);
@@ -419,5 +219,6 @@ const ro=new ResizeObserver(lay);ro.observe(fig);lay();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lastW=0;lay()});
 }
 </script>
+<script src="assets/clips.js"></script>
 </body>
 </html>

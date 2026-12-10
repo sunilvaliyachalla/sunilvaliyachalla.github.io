@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>aipg for AI Search</title>
+<meta name="description" content="aipg, a PostgreSQL 18 extension for AI search, and what Talent Pool for Jobs builds on it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap navin">
+  <a class="brand" href="index.html"><span class="mono">S</span>Sunil</a>
+  <div class="links"><a href="index.html#work">Work</a><a href="demos.html">Demos</a><a href="aipg.html" aria-current="page">aipg</a><a href="index.html#process">How I build</a><a href="index.html#contact">Contact</a></div>
+</div></nav>
+
+<section class="band" id="aipg"><div class="wrap">
+  <div class="sh"><div>
+    <h2>aipg: a PostgreSQL extension for AI search</h2>
+    <p class="sub">aipg is my own PostgreSQL 18 extension for AI, RAG and agent workloads, written in Rust with pgrx. Working with pgvector, pg_textsearch and Apache AGE, it keeps four kinds of data in one database and searches across them in a single SQL call. It installs into a standard PostgreSQL 18; the same project can also build a complete PostgreSQL distribution from the official source.</p>
+  </div></div>
+  <div class="layers">
+    <div class="layer glass" style="--c:#60a5fa"><b>Relational</b><span>Standard PostgreSQL 18 tables and SQL.</span></div>
+    <div class="layer glass" style="--c:#a78bfa"><b>Vector</b><span>Embeddings and similarity search with pgvector.</span></div>
+    <div class="layer glass" style="--c:#f472b6"><b>Keyword</b><span>BM25 full-text search, Elasticsearch style, with pg_textsearch.</span></div>
+    <div class="layer glass" style="--c:#2dd4bf"><b>Graph</b><span>Property graphs queried with openCypher, through Apache AGE.</span></div>
+  </div>
+  <ul class="caps glass">
+    <li><span><b>Hybrid search in one call:</b> vector and BM25 results fused together, filtered by entities and fields, optionally widened through the graph.</span></li>
+    <li><span><b>Entities:</b> one row per real thing (a skill, an employer, a city), fuzzy look-up that forgives typos, and merging of duplicates with aliases.</span></li>
+    <li><span><b>Typed documents:</b> fields with filter operators, and validation against document types such as a resume.</span></li>
+    <li><span><b>Pattern checks:</b> deterministic extraction and masking of e-mails, phone numbers, links and dates.</span></li>
+    <li><span><b>Privacy:</b> forget a document completely, tenants separated by row-level security, and read-only and writer roles.</span></li>
+    <li><span><b>Thin fork:</b> PostgreSQL core stays untouched, every layer is an extension, so security releases merge cleanly.</span></li>
+  </ul>
+  <h3 class="sub2">What Talent Pool for Jobs builds on aipg</h3>
+  <div class="feats" id="feats"></div>
+  <p class="note">Next: making PostgreSQL 18 with aipg the default database, once the search evaluation has figures from the production AI models.</p>
+</div></section>
+
+<section class="band" id="aipg-demos"><div class="wrap">
+  <div class="sh">
+    <div>
+      <h2>aipg features, filmed by their tests</h2>
+      <p class="sub">Each clip is a Playwright end-to-end test of a feature built on aipg, driving the running app. Every name and company on screen is test data.</p>
+    </div>
+    <div class="filters" id="speed" role="group" aria-label="Playback speed"><button type="button" data-r="0.25" aria-pressed="true">Slow</button><button type="button" data-r="0.5" aria-pressed="false">Half speed</button><button type="button" data-r="1" aria-pressed="false">Test speed</button></div>
+  </div>
+  <div class="clips" id="clips" data-only="aipg"></div>
+  <a class="repo back" href="demos.html">All demo videos →</a>
+</div></section>
+
+<footer><div class="wrap">© 2026 Sunil. github.com/sunilvaliyachalla</div></footer>
+<script src="assets/clips.js"></script>
+</body>
+</html>
