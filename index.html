@@ -218,9 +218,9 @@ footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-t
   <div class="sh">
     <div>
       <h2>Talent Pool for Jobs, in action</h2>
-      <p class="sub">Every clip is a recording of an automated Playwright end-to-end test driving the running app: a React front end, a FastAPI back end and PostgreSQL. In these tests a predictable stand-in takes the AI model's place, and every name and company on screen is test data.</p>
+      <p class="sub">Every clip is a recording of an automated Playwright end-to-end test driving the running app: a React front end, a FastAPI back end and PostgreSQL. In these tests a predictable stand-in takes the AI model's place, and every name and company on screen is test data. The tests click through in seconds, so the clips play slowed down.</p>
     </div>
-    <div class="filters" id="speed" role="group" aria-label="Playback speed"><button type="button" data-r="0.5" aria-pressed="true">Half speed</button><button type="button" data-r="1" aria-pressed="false">Test speed</button></div>
+    <div class="filters" id="speed" role="group" aria-label="Playback speed"><button type="button" data-r="0.25" aria-pressed="true">Slow</button><button type="button" data-r="0.5" aria-pressed="false">Half speed</button><button type="button" data-r="1" aria-pressed="false">Test speed</button></div>
   </div>
   <div class="clips" id="clips"></div>
 </div></section>
@@ -246,7 +246,7 @@ footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-t
   </ul>
   <h3 class="sub2">What Talent Pool for Jobs builds on aipg</h3>
   <div class="feats" id="feats"></div>
-  <p class="note">Next on the roadmap: adjacent-skill suggestions in the career coach, graph search tools for the recruiter assistant, long-term assistant memory, organization-private documents with row-level security, and aipg as the default database.</p>
+  <p class="note">Next on the roadmap: graph search tools for the recruiter assistant, long-term assistant memory, organization-private documents with row-level security, and aipg as the default database.</p>
 </div></section>
 
 <section class="band" id="process"><div class="wrap">
@@ -355,11 +355,12 @@ const V=[
 ['plain-language-search','Plain-language talent search','A recruiter describes who they need in plain words, and the AI turns it into filters over candidates who opted in.','Recruiter portal'],
 ['match-center','Match Center','Candidates ranked for a job, with the arithmetic behind every score.','Recruiter portal'],
 ['talent-graph-explorer','Talent graph explorer','Skills and places as entities, widened to related skills through the graph, with why each candidate matched.','Recruiter portal',1],
-['skill-graph-why','Skill-graph match reasons','Matching runs, and each candidate gets a skill-graph explanation of how they cover the job\'s skills.','Recruiter portal',1]
+['skill-graph-why','Skill-graph match reasons','Matching runs, and each candidate gets a skill-graph explanation of how they cover the job\'s skills.','Recruiter portal',1],
+['duplicate-organizations','Duplicate organizations','A platform admin builds the report of look-alike employer and college names, merges two spellings into one, and keeps two different colleges apart.','Admin portal',1]
 ];
 document.getElementById('clips').innerHTML=V.map(([f,t,d,w,a])=>`<figure class="clip glass" id="v-${f}"><video src="${MP}${f}.mp4" poster="${MP}${f}.jpg" muted loop playsinline controls preload="metadata" aria-label="Demo video: ${t}"></video><figcaption><h3>${t}</h3><p>${d}</p><div class="tags"><span class="tag">${w}</span>${a?'<span class="tag ai">aipg</span>':''}</div></figcaption></figure>`).join('');
 const vids=[...document.querySelectorAll('.clip video')];
-let rate=.5;
+let rate=.25;
 const setRate=v=>{v.defaultPlaybackRate=rate;v.playbackRate=rate};
 vids.forEach(v=>{setRate(v);v.addEventListener('loadedmetadata',()=>setRate(v));v.addEventListener('play',()=>setRate(v))});
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
@@ -376,7 +377,8 @@ const F=[
 ['Retrieval evaluation','A test bench that compares the current search with aipg search on a golden set: recall, ranking quality, speed and zero filter violations.','done'],
 ['Skill-graph match reasons','Jobs live in the knowledge base too. The Match Center shows, for each job skill, whether a candidate has it directly, through a related skill, or not.','done','skill-graph-why'],
 ['Resume cross-checks','aipg\'s pattern scanner checks the AI parser\'s e-mails, phones, links and dates. A disagreement sends the parse to review with the reason.','done','resume-cross-check'],
-['Duplicate employers and colleges','A daily report finds look-alikes such as "Northwind Traders" and "Northwind Traders Ltd". An admin merges them or keeps them apart, and every decision is audited.','wip']
+['Duplicate employers and colleges','A daily report finds look-alikes such as "Northwind Traders" and "Northwind Traders Ltd". An admin merges them or keeps them apart, and every decision is audited.','done','duplicate-organizations'],
+['Adjacent-skill suggestions','The career coach suggests skills that people in the pool often list together with yours. A pair counts only when at least 5 people list it, so no single person can be identified.','wip']
 ];
 document.getElementById('feats').innerHTML=F.map(([t,d,s,v])=>`<div class="feat glass"><span class="badge ${s}">${s==='done'?'Built':'Being built now'}</span><h3>${t}</h3><p>${d}</p>${v?`<a class="repo" href="#v-${v}">Watch the demo ↑</a>`:''}</div>`).join('');
 
