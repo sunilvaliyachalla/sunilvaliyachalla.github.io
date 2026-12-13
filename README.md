@@ -1,6 +1,6 @@
 # sunilvaliyachalla.github.io
 
-Personal portfolio of Sunil, a full-stack developer building AI applications in Python and FastAPI.
+Personal portfolio of Sunil, a Senior Full-Stack and AI Engineer: 10 years of production web applications in PHP (Yii2), Angular and PostgreSQL, 2 years of production Python and FastAPI, and ten independent AI and full-stack builds.
 
 Live site: https://sunilvaliyachalla.github.io
 
@@ -12,3 +12,5 @@ The project cards, Toolkit, More on GitHub, demo clips and aipg features are dra
 npm install jsdom
 node tools/prerender.js .
 ```
+
+The project repositories are private, so the cards offer a code walkthrough on request instead of a GitHub link. If you make a repository public, link it from its card and from the Earlier GitHub experiments list (the third value in `M` marks a public repo).
