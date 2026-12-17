@@ -1,6 +1,6 @@
 # sunilvaliyachalla.github.io
 
-Personal portfolio of Sunil, a Senior Full-Stack and AI Engineer: over 10 years of production web applications in PHP (Laravel, Yii2), Angular and PostgreSQL, 2 years of production Python and FastAPI, and ten independent AI and full-stack builds.
+Personal portfolio of Sunil, a Senior Full-Stack and AI Engineer: over 10 years of production web applications, including 8 years of Angular, Laravel and Yii2 and 2 years of production Python, FastAPI and React, and ten independent AI and full-stack builds.
 
 Live site: https://sunilvaliyachalla.github.io
 
