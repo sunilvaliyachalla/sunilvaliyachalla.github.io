@@ -102,6 +102,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--vio2);outline-offse
 .xp-r i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--c);box-shadow:0 0 12px var(--c)}
 .xp-r h3{font-size:18px;line-height:1.25;margin:0 0 6px}
 .xp-r p{margin:0;color:var(--mute);font-size:15px}
+.xp-r p+p:not(.when){margin-top:8px}
 .xp-r p.when{font-size:14px;margin:0 0 6px;color:var(--soft)}
 .xp-r h3 + p.when:last-child{margin:0}
 .cta{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(22px,4vw,44px);background:linear-gradient(135deg,rgba(124,92,252,.2),rgba(45,212,191,.06)),var(--panel)}
