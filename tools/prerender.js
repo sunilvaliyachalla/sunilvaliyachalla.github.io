@@ -23,6 +23,7 @@ const render = (html) => {
   w.matchMedia = () => ({ matches: false });
   const doc = w.document;
   for (const s of [...doc.querySelectorAll('script')]) {
+    if (s.type && s.type !== 'text/javascript' && s.type !== 'module') continue; // e.g. JSON-LD data
     const src = s.getAttribute('src');
     const code = src ? fs.readFileSync(path.join(dir, src.split('?')[0]), 'utf8') : s.textContent;
     w.eval(code);
