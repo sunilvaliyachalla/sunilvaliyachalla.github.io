@@ -73,7 +73,7 @@ a.sm{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line)
 #outHead span{flex:1;color:var(--dim)}
 #outHead button{min-height:34px;font-size:13px}
 #oc{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
-#out{overflow:auto;padding:10px 12px;font:14.5px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}
+#out{overflow:auto;padding:10px 12px;font:14.5px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain;font-variant-ligatures:none}
 #out .e{color:var(--err)}#out .cw{color:#ffcf70}#out .okm{color:var(--ok);font-family:Inter,sans-serif;font-size:13.5px}#out .m{color:var(--dim);font-family:Inter,sans-serif;font-size:13.5px}#out .r{color:#ffb38a}
 #out .jump{color:var(--err);text-decoration:underline;cursor:pointer;background:none;border:0;min-height:0;padding:0;font:inherit;display:block;margin-top:4px}
 #out .warn{color:#ffcf70;font-family:Inter,sans-serif;font-size:14px;margin:6px 0}
@@ -800,7 +800,7 @@ fn main() {
 `],
 ];
 $('ex').innerHTML+=EX.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+'</option>').join('');
-function setCode(t){ins(t,0,ta.value.length);ta.setSelectionRange(0,0);edw.scrollTop=0;edw.scrollLeft=0;moveCurl();renderGut()}
+function setCode(t){errLine=0;ins(t,0,ta.value.length);ta.setSelectionRange(0,0);edw.scrollTop=0;edw.scrollLeft=0;moveCurl();renderGut()}
 $('ex').addEventListener('change',e=>{const i=e.target.value;if(i!==''){setCode(EX[i][1]);if(EX[i][2]){$('stdin').value=EX[i][2];toggleStdin(true)}e.target.value='';ta.blur();hideSug()}});
 $('newf').addEventListener('click',()=>{setCode('fn main() {\n    \n}\n');ta.setSelectionRange(16,16);ta.focus()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ta.value);$('copy').textContent='Copied'}catch(e){ta.focus();ta.select();$('copy').textContent='Selected, copy it'}setTimeout(()=>$('copy').textContent='Copy code',1800)});
