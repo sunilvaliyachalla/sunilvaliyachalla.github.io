@@ -63,7 +63,7 @@ a.sm{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line)
 .keys{background:var(--pan);border-top:1px solid var(--line);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
 .krow{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .krow::-webkit-scrollbar{display:none}
-.krow button{flex:1 0 auto;min-width:42px;min-height:42px;padding:0 8px;font:17px "JetBrains Mono",ui-monospace,monospace;border-radius:7px;background:#2b303b}
+.krow button{font-variant-ligatures:none;flex:1 0 auto;min-width:42px;min-height:42px;padding:0 8px;font:17px "JetBrains Mono",ui-monospace,monospace;border-radius:7px;background:#2b303b}
 .krow button.w{font:600 13px Inter,sans-serif;color:#ffe2cf;background:#3d2c22;border-color:#6a4630}
 #outWrap{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:#101216;border-top:1px solid var(--line);height:42vh}
 #outWrap.min{height:auto}
@@ -148,10 +148,11 @@ const CE='https://godbolt.org';
 function setStatus(s,c){const st=$('status');st.textContent=s;st.className=c||''}
 async function checkPlay(){
   try{
-    const r=await fetch(PLAY+'/meta/version/stable',{cache:'no-store'});
+    const r=await fetch(PLAY+'/meta/versions',{cache:'no-store'});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();playOk=true;
-    setStatus('Rust '+(j.version||'')+' ready · runs on Rust Playground','ok');
+    const v=(j.stable&&j.stable.rustc&&j.stable.rustc.version)||j.version||'';
+    setStatus('Rust '+v+' ready · runs on Rust Playground','ok');
   }catch(e){
     playOk=false;setStatus('Ready · runs on Compiler Explorer','ok');
   }
