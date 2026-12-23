@@ -74,6 +74,7 @@ select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max
 #out{overflow:auto;padding:10px 12px;font:14.5px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}
 #out .e{color:var(--err)}#out .m{color:var(--dim);font-family:Inter,sans-serif;font-size:13.5px}#out .u{color:#9fd0ff}#out .r{color:#c9a6ff}
 #out .jump{color:var(--err);text-decoration:underline;cursor:pointer;background:none;border:0;min-height:0;padding:0;font:inherit}
+#out a{color:var(--acc2)}#out .warn{color:#ffcf70;font-family:Inter,sans-serif;font-size:14px;margin:6px 0}
 #out img{display:block;max-width:100%;background:#fff;border-radius:6px;margin:6px 0}
 .inrow{display:flex;gap:6px;align-items:center;margin:4px 0}
 .inrow input,#repl input,#stdin{flex:1;background:#1d2230;color:#fff;border:1px solid #3c4a66;border-radius:7px;min-height:40px;padding:0 10px;font:16px "JetBrains Mono",ui-monospace,monospace}
@@ -330,7 +331,7 @@ function onMsg(m){
     case 'input':askInput();break;
     case 'done':finish(m.line);break;
     case 'comp':if(pendingComp&&m.id===pendingComp.id){const p=pendingComp;pendingComp=null;if(p.pos===ta.selectionStart&&p.val===ta.value)showSug(m.items,p)}break;
-    case 'fatal':if(W&&!triedPage){triedPage=true;W.terminate();W=null;startInPage();break}setStatus('Python could not load','bad');sysMsg('Python could not load: '+m.s+'\nCheck your internet connection, then reload the page.','e');break;
+    case 'fatal':if(W&&!triedPage){triedPage=true;W.terminate();W=null;startInPage();break}loadFail(m.s);break;
   }
 }
 let started=false,triedPage=false;
@@ -341,7 +342,7 @@ function startEngine(){
     W=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
     let ok=false;
     W.onmessage=e=>{ok=true;onMsg(e.data)};
-    W.onerror=e=>{if(!ok){e.preventDefault&&e.preventDefault();W.terminate();W=null;startInPage()}};
+    W.onerror=e=>{if(!ok){e.preventDefault&&e.preventDefault();W.terminate();W=null;startInPage()}else if(!ready)loadFail('Python worker error: '+(e.message||'unknown'))};
   }catch(e){W=null;startInPage()}
 }
 function startInPage(){bootT=Date.now();
@@ -349,6 +350,18 @@ function startInPage(){bootT=Date.now();
   inPage=engine(m=>setTimeout(()=>onMsg(m)),loadScript);
 }
 let stBase='';
+const FULL='https://sunilvaliyachalla.github.io/python-editor/';
+let failShown=false;
+function loadFail(why){
+  if(failShown||ready)return;failShown=true;setStatus('Python did not load here','bad');showOut(true);flush();
+  const d=document.createElement('div');d.className='warn';
+  d.append('Python did not finish loading in this view ('+why+'). ');
+  if(location.hostname!=='sunilvaliyachalla.github.io'){d.append('Open the full editor, which runs Python on your phone: ');const a=document.createElement('a');a.href=FULL;a.target='_blank';a.rel='noopener';a.textContent=FULL;d.append(a)}
+  else d.append('Check your internet connection and reload the page.');
+  out.appendChild(d);scrollOut();
+}
+setTimeout(()=>{if(!ready)loadFail('waited 45 seconds')},45000);
+addEventListener('unhandledrejection',e=>{if(!ready)loadFail(String(e.reason&&e.reason.message||e.reason))});
 function setStatus(s,c){const st=$('status');stBase=s;st.textContent=s;st.className=c||''}
 setInterval(()=>{if(!ready&&!$('status').className){const t=Math.round((Date.now()-bootT)/1000);if(t>1)$('status').textContent=stBase+' '+t+' s'}},1000);
 
