@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Rust editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14161b;--pan:#1c1f26;--pan2:#242832;--line:#2e333e;--ink:#e4e7ec;--dim:#8d95a5;--acc:#c8622b;--acc2:#ff9a5c;--err:#ff6b6b;--ok:#7fd8a0;--fs:16px;--lh:1.55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,select{font:inherit;color:inherit}
+button{background:var(--pan2);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+button:active{filter:brightness(1.3)}
+#app{display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+header{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-left,0px));background:var(--pan);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
+.logo svg{flex:none}
+#status{font-size:13px;color:var(--dim);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status.ok{color:var(--ok)}#status.bad{color:var(--err)}
+#run{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;min-width:92px;display:flex;align-items:center;justify-content:center;gap:6px}
+#run[disabled]{opacity:.55}
+#run.stop{background:#c4473f;border-color:#c4473f}
+.tools{display:flex;gap:6px;padding:6px 12px;overflow-x:auto;background:var(--pan);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tools>*{flex:none}
+.tg{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px;border-radius:18px;padding:0 12px 0 8px}
+.tg i{width:30px;height:18px;border-radius:9px;background:#454b58;position:relative;transition:background .15s}
+.tg i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#cfd4dc;transition:transform .15s}
+.tg[aria-pressed=true] i{background:var(--acc)}
+.tg[aria-pressed=true] i::after{transform:translateX(12px);background:#fff}
+.sm{min-height:36px;font-size:14px;border-radius:18px}
+select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max-width:190px}
+a.sm{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);color:#9fd0ff;text-decoration:none;background:var(--pan2)}
+#main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.edcol{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+@media(min-width:900px){#main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}#outHead .tgl{display:none}}
+.edw{position:relative;overflow:auto;background:var(--bg);overscroll-behavior:contain}
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:100%;width:max-content;min-width:100%}
+.gut{position:sticky;left:0;z-index:2;background:var(--bg);color:#5b6372;text-align:right;padding:10px 8px 10px 10px;font:var(--fs)/var(--lh) "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;user-select:none;border-right:1px solid var(--line);min-width:3.2em}
+.gut div.cur{color:#c6ccd6}.gut div.bad{color:#fff;background:#8f2f2f;border-radius:4px}
+.stk{position:relative}
+.stk pre,.stk textarea{margin:0;padding:10px 40px 10px 12px;font:var(--fs)/var(--lh) "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre;tab-size:4;letter-spacing:0;border:0;font-variant-ligatures:none}
+.stk pre{color:var(--ink);pointer-events:none;min-height:100%}
+.stk textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;background:transparent;color:transparent;caret-color:#fff;outline:none;overflow:hidden}
+.stk textarea::selection{background:#3a5f8f;color:transparent}
+.curl{position:absolute;left:0;right:0;background:#ffffff0a;pointer-events:none}
+.k{color:#ff7eb6}.b{color:#6ec6ff}.s{color:#b9e28c}.n{color:#f7b267}.c{color:#7b8496;font-style:italic}.f{color:#82aaff}.d{color:#ffcb6b}.o{color:#89ddff}.sf{color:#f78c6c}.cn{color:#f7b267}.ty{color:#4fd6be}.mc{color:#c792ea}.lt{color:#f78c6c;font-style:italic}
+#sug{position:absolute;z-index:5;display:none;gap:4px;padding:4px;background:#2a2f3a;border:1px solid #47506a;border-radius:10px;box-shadow:0 8px 22px #0009;overflow-x:auto;max-width:calc(100% - 8px);scrollbar-width:none}
+#sug::-webkit-scrollbar{display:none}
+#sug.show{display:flex}
+#sug button{flex:none;min-height:38px;border-radius:7px;padding:0 10px;font:15px "JetBrains Mono",ui-monospace,monospace;background:#343a48;border-color:#434b5d;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#sug button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+#sug b{font-weight:600}
+#sug small{font:11px Inter,sans-serif;color:#aab3c3;opacity:.9}
+#sug button.sel small{color:#fff3ea}
+#sug .snip{border-style:dashed}
+.keys{background:var(--pan);border-top:1px solid var(--line);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
+.krow{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.krow::-webkit-scrollbar{display:none}
+.krow button{flex:1 0 auto;min-width:42px;min-height:42px;padding:0 8px;font:17px "JetBrains Mono",ui-monospace,monospace;border-radius:7px;background:#2b303b}
+.krow button.w{font:600 13px Inter,sans-serif;color:#ffe2cf;background:#3d2c22;border-color:#6a4630}
+#outWrap{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:#101216;border-top:1px solid var(--line);height:42vh}
+#outWrap.min{height:auto}
+#outWrap.min #oc{display:none}
+@media(min-width:900px){#outWrap{height:auto;border-top:0;border-left:1px solid var(--line)}#outWrap.min #oc{display:grid}}
+#outHead{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 12px;background:var(--pan);border-bottom:1px solid var(--line);font-size:14px}
+#outHead span{flex:1;color:var(--dim)}
+#outHead button{min-height:34px;font-size:13px}
+#oc{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#out{overflow:auto;padding:10px 12px;font:14.5px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}
+#out .e{color:var(--err)}#out .cw{color:#ffcf70}#out .okm{color:var(--ok);font-family:Inter,sans-serif;font-size:13.5px}#out .m{color:var(--dim);font-family:Inter,sans-serif;font-size:13.5px}#out .r{color:#ffb38a}
+#out .jump{color:var(--err);text-decoration:underline;cursor:pointer;background:none;border:0;min-height:0;padding:0;font:inherit;display:block;margin-top:4px}
+#out .warn{color:#ffcf70;font-family:Inter,sans-serif;font-size:14px;margin:6px 0}
+#stdinBox{display:none;padding:6px 8px;border-top:1px solid var(--line);background:#14171d;font-size:13px;color:var(--dim)}
+#stdinBox.show{display:block}
+#stdin{width:100%;min-height:52px;height:52px;padding:6px 10px;margin-top:4px;resize:vertical;background:#1d2230;color:#fff;border:1px solid #3c4a66;border-radius:7px;font:16px "JetBrains Mono",ui-monospace,monospace}
+.hint{font-size:12.5px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><g fill="#e07b39"><circle cx="16" cy="16" r="10.5"/><g id="tooth"><rect x="14.3" y="1.5" width="3.4" height="5" rx="1"/></g><use href="#tooth" transform="rotate(45 16 16)"/><use href="#tooth" transform="rotate(90 16 16)"/><use href="#tooth" transform="rotate(135 16 16)"/><use href="#tooth" transform="rotate(180 16 16)"/><use href="#tooth" transform="rotate(225 16 16)"/><use href="#tooth" transform="rotate(270 16 16)"/><use href="#tooth" transform="rotate(315 16 16)"/></g><circle cx="16" cy="16" r="6.2" fill="#1c1f26"/><text x="16" y="19.6" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="10" fill="#ffb38a">rs</text></svg>main.rs</div>
+  <div id="status">Ready</div>
+  <button id="run" title="Run (Ctrl+Enter)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="runIco" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span id="runTx">Run</span></button>
+ </header>
+ <div class="tools" role="toolbar" aria-label="Editor settings">
+  <button class="tg" id="tIndent" aria-pressed="true"><i></i>Auto-indent</button>
+  <button class="tg" id="tComp" aria-pressed="true"><i></i>Autocomplete</button>
+  <button class="tg" id="tClose" aria-pressed="true"><i></i>Close ( ) " "</button>
+  <select class="sm" id="ex" aria-label="Examples"><option value="">Examples…</option></select>
+  <button class="sm" id="fMinus" aria-label="Smaller text">A−</button>
+  <button class="sm" id="fPlus" aria-label="Bigger text">A+</button>
+  <button class="sm" id="copy">Copy code</button>
+  <button class="sm" id="newf">New</button>
+  <button class="sm" id="tStdin">Input box</button>
+  <select class="sm" id="mode" aria-label="Build mode"><option value="debug">Debug build</option><option value="release">Release build</option></select>
+  <select class="sm" id="edition" aria-label="Rust edition"><option value="2024">Edition 2024</option><option value="2021">Edition 2021</option><option value="2018">Edition 2018</option></select>
+  <select class="sm" id="server" aria-label="Where code runs"><option value="auto">Run on: Auto</option><option value="play">Run on: Rust Playground</option><option value="ce">Run on: Compiler Explorer</option></select>
+  <button class="sm" id="help">How it works</button>
+  <a class="sm" href="../python-editor/">Python editor</a>
+ </div>
+ <div id="main">
+ <div class="edcol">
+  <div class="edw" id="edw">
+   <div class="ed">
+    <div class="gut" id="gut" aria-hidden="true"></div>
+    <div class="stk" id="stk">
+     <div class="curl" id="curl"></div>
+     <pre aria-hidden="true"><code id="hl"></code></pre>
+     <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Rust code" enterkeyhint="enter"></textarea>
+     <div id="sug" role="listbox" aria-label="Suggestions"></div>
+    </div>
+   </div>
+  </div>
+ <div class="keys" id="keys" aria-label="Symbol keys">
+  <div class="krow" id="k1"></div>
+  <div class="krow" id="k2"></div>
+ </div>
+ </div>
+ <div id="outWrap">
+  <div id="outHead"><span id="outTitle">Output · ഔട്ട്പുട്ട്</span><button id="clr">Clear</button><button class="tgl" id="outTg" aria-expanded="true">Hide</button></div>
+  <div id="oc">
+   <div id="out" aria-live="polite"></div>
+   <div>
+    <div id="stdinBox"><span class="hint">Input for your program (stdin), one line per line. Type it before you press Run. · പ്രോഗ്രാമിന് വേണ്ട input ഇവിടെ, Run അമർത്തുന്നതിന് മുൻപ്</span><textarea id="stdin" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Program input"></textarea></div>
+   </div>
+  </div>
+ </div>
+ </div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const ta=$('code'),hl=$('hl'),gut=$('gut'),edw=$('edw'),sug=$('sug'),out=$('out'),stk=$('stk'),curl=$('curl');
+let running=false,errLine=0,abortC=null,playOk=null,ceId=null,ceName='';
+const PLAY='https://play.rust-lang.org';
+const CE='https://godbolt.org';
+
+// ---------- Status ----------
+function setStatus(s,c){const st=$('status');st.textContent=s;st.className=c||''}
+async function checkPlay(){
+  try{
+    const r=await fetch(PLAY+'/meta/version/stable',{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();playOk=true;
+    setStatus('Rust '+(j.version||'')+' ready · runs on Rust Playground','ok');
+  }catch(e){
+    playOk=false;setStatus('Ready · runs on Compiler Explorer','ok');
+  }
+}
+
+// ---------- Console ----------
+function write(s,cls){if(!s)return;const sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=s;out.appendChild(sp);trim();scrollOut()}
+function trim(){while(out.childNodes.length>4000)out.removeChild(out.firstChild)}
+function sysMsg(s,c){const d=document.createElement('div');d.className=c||'m';d.textContent=s;out.appendChild(d);scrollOut()}
+function scrollOut(){out.scrollTop=out.scrollHeight}
+function showOut(v){const w=$('outWrap');w.classList.toggle('min',!v);$('outTg').textContent=v?'Hide':'Show';$('outTg').setAttribute('aria-expanded',v)}
+$('outTg').addEventListener('click',()=>showOut($('outWrap').classList.contains('min')));
+$('outHead').addEventListener('click',e=>{if(e.target===$('outHead')||e.target===$('outTitle'))showOut(true)});
+$('clr').addEventListener('click',()=>{out.textContent=''});
+function toggleStdin(force){const on=force!=null?force:!$('stdinBox').classList.contains('show');$('stdinBox').classList.toggle('show',on);$('tStdin').setAttribute('aria-pressed',on);if(on){showOut(true)}return on}
+$('tStdin').addEventListener('click',()=>{if(toggleStdin())$('stdin').focus()});
+
+// Compiler messages: colour errors and warnings, find the first error line.
+function showCompiler(text){
+  let first=0;
+  const lines=text.replace(/\r/g,'').split('\n');
+  let mode='';
+  for(const l of lines){
+    if(/^\s*(Compiling|Finished|Running|Blocking|Updating|Downloaded|Downloading) /.test(l))continue;
+    if(/^error/.test(l))mode='e';else if(/^warning/.test(l))mode='cw';else if(/^\S/.test(l)&&!/^(note|help)/.test(l))mode=mode;
+    const m=l.match(/-->\s*(?:src\/main\.rs|<source>|main\.rs):(\d+):(\d+)/);
+    if(m&&mode==='e'&&!first)first=+m[1];
+    write(l+'\n',mode||'m');
+  }
+  return first;
+}
+function stripCargo(t){return (t||'').replace(/\r/g,'').split('\n').filter(l=>!/^\s*(Compiling|Finished|Running|Blocking|Updating|Downloaded|Downloading) /.test(l)).join('\n')}
+
+// ---------- Run ----------
+function setRunBtn(){$('runTx').textContent=running?'Stop':'Run';$('run').classList.toggle('stop',running);$('runIco').setAttribute('d',running?'M2.5 2.5h9v9h-9z':'M3 1.5v11l9-5.5z')}
+function usesStdin(src){return /\bstdin\s*\(|read_line|io::stdin|BufRead|read_to_string\s*\(\s*&mut/.test(src.replace(/\/\/[^\n]*/g,''))}
+let askedInput=false;
+async function run(){
+  if(running){stopRun();return}
+  hideSug();errLine=0;renderGut();showOut(true);
+  const src=ta.value,stdin=$('stdin').value;
+  const needIn=usesStdin(src);
+  if(needIn&&!stdin.trim()&&!askedInput){
+    askedInput=true;toggleStdin(true);$('stdin').focus();
+    sysMsg('This program reads input. Type its input lines in the Input box below, then press Run again. (Press Run once more to run with no input.)\nഈ പ്രോഗ്രാം input ചോദിക്കുന്നു. താഴെയുള്ള Input box-ൽ ഓരോ വരിയായി ടൈപ്പ് ചെയ്ത് വീണ്ടും Run അമർത്തുക.','warn');
+    return;
+  }
+  askedInput=false;
+  if(out.childNodes.length)out.appendChild(document.createElement('hr')).style.cssText='border:0;border-top:1px dashed #333a46;margin:8px 0';
+  const srv=$('server').value;
+  let where=srv==='auto'?((needIn||stdin.trim())?'ce':'play'):srv;
+  if(where==='play'&&playOk===false&&srv==='auto')where='ce';
+  running=true;setRunBtn();
+  abortC=new AbortController();
+  const t0=performance.now();
+  try{
+    if(where==='play'){
+      try{await runPlay(src)}
+      catch(e){
+        if(e.name==='AbortError')throw e;
+        if(srv==='auto'){sysMsg('Rust Playground did not answer ('+e.message+'). Trying Compiler Explorer…');await runCE(src,stdin)}
+        else throw e;
+      }
+    }else{
+      if(srv==='auto'&&needIn)sysMsg('Your program reads input, so it runs on Compiler Explorer with the lines from the Input box.');
+      await runCE(src,stdin);
+    }
+    sysMsg('Done in '+((performance.now()-t0)/1000).toFixed(1)+' s','m');
+  }catch(e){
+    if(e.name==='AbortError')sysMsg('■ Stopped.','e');
+    else{sysMsg('Could not run the code: '+e.message+'\nRust code runs on a server, so this page needs the internet. Check your connection and try again.\nഇന്റർനെറ്റ് കണക്ഷൻ നോക്കി വീണ്ടും ശ്രമിക്കുക.','e')}
+  }
+  running=false;abortC=null;setRunBtn();
+  if(errLine>0){renderGut();const b=document.createElement('button');b.className='jump';b.textContent='↑ Go to line '+errLine+' in the editor';const L=errLine;b.onclick=()=>gotoLine(L);out.appendChild(b);scrollOut()}
+}
+function stopRun(){if(abortC)abortC.abort()}
+async function runPlay(src){
+  sysMsg('▶ Compiling and running on Rust Playground…','r');
+  const body={channel:'stable',mode:$('mode').value,edition:$('edition').value,crateType:'bin',tests:false,code:src,backtrace:false};
+  const r=await fetch(PLAY+'/execute',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abortC.signal});
+  if(!r.ok&&r.status!==400){throw new Error('server said '+r.status)}
+  const j=await r.json();
+  if(j.error&&!('stdout' in j))throw new Error(j.error);
+  const se=j.stderr||'';
+  // stderr holds compiler output, then the program's own stderr after the "Running" line.
+  const ri=se.search(/^\s*Running `[^`]*`\s*$/m);
+  let comp=se,prog='';
+  if(ri>=0){const nl=se.indexOf('\n',ri);comp=se.slice(0,ri);prog=nl>=0?se.slice(nl+1):''}
+  const ce=stripCargo(comp).trim();
+  if(ce){errLine=showCompiler(ce+'\n')||0}
+  if(j.stdout)write(j.stdout,'');
+  if(prog)write(prog,'e');
+  if(!j.success){
+    const d=j.exitDetail||'';
+    if(ri<0&&!errLine&&!ce)write((d||'Build failed')+'\n','e');
+    else if(ri>=0)sysMsg('Program ended with an error'+(d?' ('+d.trim()+')':'')+'.','e');
+  }
+}
+async function ceCompiler(){
+  if(ceId)return ceId;
+  try{
+    const r=await fetch(CE+'/api/compilers/rust?fields=id,name,semver',{headers:{Accept:'application/json'},signal:abortC.signal});
+    const list=await r.json();
+    const vk=s=>(s||'').split('.').map(n=>('000'+n).slice(-4)).join('.');
+    const st=list.filter(c=>/^\d+\.\d+\.\d+$/.test(c.semver||'')).sort((a,b)=>vk(b.semver)<vk(a.semver)?-1:1);
+    if(st.length){ceId=st[0].id;ceName=st[0].name}
+  }catch(e){if(e.name==='AbortError')throw e}
+  if(!ceId){ceId='r1830';ceName='rustc'}
+  return ceId;
+}
+async function runCE(src,stdin){
+  sysMsg('▶ Compiling and running on Compiler Explorer…','r');
+  const id=await ceCompiler();
+  const args=['--edition',$('edition').value];if($('mode').value==='release')args.push('-O');
+  const body={source:src,lang:'rust',allowStoreCodeDebug:false,options:{userArguments:args.join(' '),executeParameters:{args:[],stdin:stdin||''},compilerOptions:{executorRequest:true,skipAsm:true},filters:{execute:true},tools:[],libraries:[]}};
+  const r=await fetch(CE+'/api/compiler/'+encodeURIComponent(id)+'/compile',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:abortC.signal});
+  if(!r.ok)throw new Error('Compiler Explorer said '+r.status);
+  const j=await r.json();
+  const txt=a=>(a||[]).map(x=>x.text).join('\n');
+  const br=j.buildResult||{};
+  const comp=(txt(br.stdout)+'\n'+txt(br.stderr)).trim();
+  if(comp)errLine=showCompiler(comp+'\n')||0;
+  if(j.didExecute===false||(br.code&&br.code!==0)){if(!comp)write('Build failed.\n','e');return}
+  if(stdin&&stdin.trim())write('(input: '+stdin.trim().split('\n').length+' line(s) from the Input box)\n','m');
+  const so=txt(j.stdout),se=txt(j.stderr);
+  if(so)write(so+'\n','');
+  if(se)write(se+'\n','e');
+  if(j.timedOut)sysMsg('The program took too long and was stopped by the server.','e');
+  else if(j.code)sysMsg('Program ended with exit code '+j.code+'.','e');
+}
+$('run').addEventListener('click',run);
+$('help').addEventListener('click',()=>{showOut(true);sysMsg(
+'How this editor runs Rust\n'+
+'• A phone browser cannot run the Rust compiler itself, so when you press Run your code is sent to the official Rust Playground (play.rust-lang.org), compiled there, and the output comes back here. You need the internet.\n'+
+'• Programs that read input (stdin) run on Compiler Explorer (godbolt.org) instead, using the lines you type in the Input box before you press Run. Live typing while the program runs is not possible.\n'+
+'• On Rust Playground, popular crates such as rand, regex and serde can be used with "use".\n'+
+'• Your code is saved in this browser and is never stored by this page.\n\n'+
+'Rust compiler ഫോണിനുള്ളിൽ ഓടില്ല. Run അമർത്തുമ്പോൾ കോഡ് Rust Playground-ലേക്ക് അയച്ച് അവിടെ compile ചെയ്ത് output ഇവിടെ കാണിക്കും. അതിന് ഇന്റർനെറ്റ് വേണം. Input ചോദിക്കുന്ന പ്രോഗ്രാമുകൾക്ക് Run-ന് മുൻപ് Input box-ൽ വരികൾ ടൈപ്പ് ചെയ്യണം.','m')});
+
+// ---------- Highlighting ----------
+const KW='as async await break const continue crate dyn else enum extern fn for if impl in let loop match mod move mut pub ref return static struct super trait type unsafe use where while'.split(' ');
+const CONST=['true','false'];
+const PRIM='i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64 bool char str'.split(' ');
+const TYPES='String Vec Option Some None Result Ok Err Box HashMap HashSet BTreeMap BTreeSet VecDeque Rc RefCell Cell Arc Mutex Self'.split(' ');
+const MACROS='println! print! eprintln! eprint! format! vec! panic! assert! assert_eq! assert_ne! dbg! todo! unimplemented! unreachable! write! writeln! matches! include_str! concat! stringify!'.split(' ');
+const KWS=new Set(KW),PRS=new Set(PRIM);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const TOK=/(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|(b?r(#*)"[\s\S]*?(?:"\3|$)|b?"(?:\\[\s\S]|[^"\\])*"?)|(b?'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|.)|[^\\'\n])')|('[A-Za-z_]\w*)|(#!?\[[^\]\n]*\]?)|(\b(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*(?:\.(?!\.)[\d_]*)?(?:[eE][+-]?\d+)?)(?:[iu](?:8|16|32|64|128|size)|f32|f64)?\b)|([A-Za-z_]\w*(?:!(?!=))?)|([-+*/%=<>!&|^~:?.]+)/g;
+function highlight(src){
+  let o='',last=0,prev='';
+  src.replace(TOK,(m,c,s,h,ch,lt,at,n,id,op,i)=>{
+    o+=esc(src.slice(last,i));last=i+m.length;
+    let cl='';
+    if(c)cl='c';else if(s||ch)cl='s';else if(lt)cl='lt';else if(at)cl='d';else if(n)cl='n';
+    else if(id){
+      if(id.endsWith('!'))cl='mc';
+      else if(KWS.has(id))cl='k';
+      else if(id==='true'||id==='false')cl='cn';
+      else if(id==='self'||id==='Self')cl='sf';
+      else if(prev==='fn')cl='f';
+      else if(PRS.has(id)||/^[A-Z]/.test(id))cl=/^[A-Z][A-Z0-9_]+$/.test(id)&&id.length>1?'cn':'ty';
+      else if(/^\s*\(/.test(src.slice(i+m.length,i+m.length+3)))cl='f';
+    }
+    else if(op)cl='o';
+    if(id)prev=id;else if(!/^\s*$/.test(m))prev='';
+    o+=cl?'<span class="'+cl+'">'+esc(m)+'</span>':esc(m);
+    return m;
+  });
+  return o+esc(src.slice(last))+'\n';
+}
+
+// ---------- Editor ----------
+const S={indent:true,comp:true,close:true,fs:16};
+try{Object.assign(S,JSON.parse(localStorage.getItem('rsed.s')||'{}'))}catch(e){}
+function saveS(){try{localStorage.setItem('rsed.s',JSON.stringify(S))}catch(e){}}
+function bindTg(id,k){const b=$(id);b.setAttribute('aria-pressed',S[k]);b.addEventListener('click',()=>{S[k]=!S[k];b.setAttribute('aria-pressed',S[k]);saveS();if(k==='comp'&&!S.comp)hideSug()})}
+bindTg('tIndent','indent');bindTg('tComp','comp');bindTg('tClose','close');
+['mode','edition','server'].forEach(k=>{try{const v=localStorage.getItem('rsed.'+k);if(v)$(k).value=v}catch(e){}$(k).addEventListener('change',()=>{try{localStorage.setItem('rsed.'+k,$(k).value)}catch(e){}})});
+function applyFs(){document.documentElement.style.setProperty('--fs',S.fs+'px');measure();refresh()}
+$('fMinus').addEventListener('click',()=>{S.fs=Math.max(11,S.fs-1);saveS();applyFs()});
+$('fPlus').addEventListener('click',()=>{S.fs=Math.min(26,S.fs+1);saveS();applyFs()});
+let LH=24,CW=9.6,PADT=10,PADL=12;
+function measure(){const cs=getComputedStyle(ta);LH=parseFloat(cs.lineHeight)||S.fs*1.55;const c=document.createElement('canvas').getContext('2d');c.font=cs.fontSize+' '+cs.fontFamily;CW=c.measureText('MMMMMMMMMM').width/10||S.fs*.6}
+function renderGut(){
+  const n=ta.value.split('\n').length,cur=lineOf(ta.selectionStart)+1;let h='';
+  for(let i=1;i<=n;i++)h+='<div'+(i===errLine?' class="bad"':i===cur?' class="cur"':'')+'>'+i+'</div>';
+  gut.innerHTML=h;
+}
+function lineOf(p){let n=0,i=-1;while((i=ta.value.indexOf('\n',i+1))!==-1&&i<p)n++;return n}
+function refresh(){hl.innerHTML=highlight(ta.value);renderGut();moveCurl();save()}
+function moveCurl(){const ln=lineOf(ta.selectionStart);curl.style.top=(PADT+ln*LH)+'px';curl.style.height=LH+'px'}
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('rsed.code',ta.value)}catch(e){}},400)}
+function caretXY(p){const v=ta.value,ls=v.lastIndexOf('\n',p-1)+1,ln=lineOf(p);return{x:PADL+(p-ls)*CW,y:PADT+ln*LH}}
+function reveal(){
+  const {x,y}=caretXY(ta.selectionEnd),gw=gut.offsetWidth;
+  if(y<edw.scrollTop)edw.scrollTop=y-4;else if(y+LH*2.2>edw.scrollTop+edw.clientHeight)edw.scrollTop=y+LH*2.2-edw.clientHeight;
+  const vx=x+gw;if(vx<edw.scrollLeft+gw+8)edw.scrollLeft=Math.max(0,vx-gw-20);else if(vx+24>edw.scrollLeft+edw.clientWidth)edw.scrollLeft=vx+60-edw.clientWidth;
+}
+let prog=false;
+function ins(text,selFrom,selTo){
+  ta.focus({preventScroll:true});
+  if(selFrom!=null)ta.setSelectionRange(selFrom,selTo);
+  prog=true;let ok=false;
+  try{ok=document.execCommand('insertText',false,text)}catch(e){}
+  if(!ok){ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');}
+  prog=false;refresh();
+}
+const curLine=p=>{const v=ta.value,s=v.lastIndexOf('\n',p-1)+1;let e=v.indexOf('\n',p);if(e<0)e=v.length;return{s,e,t:v.slice(s,e)}};
+const indOf=t=>t.match(/^ */)[0].length;
+const PAIR={'(':')','[':']','{':'}','"':'"'};
+const CLOSERS=')]}"';
+// Code on a line with strings, chars and // comments removed.
+function codePart(t){let q=false,o='';for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='\\'){i++;continue}if(ch==='"')q=false;continue}if(ch==='"'){q=true;continue}if(ch==='/'&&t[i+1]==='/')break;if(ch==="'"){const m=t.slice(i).match(/^'(?:\\.|[^\\'])'/);if(m){i+=m[0].length-1;continue}}o+=ch}return o.trimEnd()}
+function inStrCom(t){let q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='\\'){i++;continue}if(ch==='"')q=false;continue}if(ch==='/'&&t[i+1]==='/')return true;if(ch==='"')q=true}return q}
+function newlineIndent(){
+  const p=ta.selectionStart,L=curLine(p),before=ta.value.slice(L.s,p);
+  let ind=indOf(L.t);if(p-L.s<ind)ind=p-L.s;
+  const cp=codePart(before);
+  const opens=/[(\[{]$/.test(cp);
+  if(opens)ind+=4;
+  else if(/=>\s*$/.test(cp))ind+=4;
+  const nx=ta.value[ta.selectionEnd]||'';
+  if(opens&&nx===PAIR[cp.slice(-1)]){const base=' '.repeat(indOf(L.t));ins('\n'+' '.repeat(ind)+'\n'+base);const c=p+1+ind;ta.setSelectionRange(c,c);return}
+  ins('\n'+' '.repeat(ind));
+}
+// When "}" ")" or "]" is typed on an otherwise empty line, line it up with its opener.
+function dedentCloser(){
+  if(!S.indent)return;
+  const p=ta.selectionStart,L=curLine(p);const m=L.t.match(/^( +)([}\])])$/);if(!m||p!==L.e)return;
+  const want={'}':'{',')':'(',']':'['}[m[2]];let depth=0,i=L.s-1,v=ta.value;
+  for(;i>=0;i--){const c=v[i];if(c===m[2])depth++;else if(c===want){if(depth===0)break;depth--}}
+  if(i<0)return;const ni=indOf(curLine(i).t);if(ni===m[1].length)return;
+  ins(' '.repeat(ni)+m[2],L.s,L.e);
+}
+let handled=false;
+ta.addEventListener('beforeinput',e=>{
+  if(prog)return;handled=false;if(!e.cancelable)return;
+  const t=e.inputType,a=ta.selectionStart,b=ta.selectionEnd,v=ta.value;
+  if((t==='insertLineBreak'||t==='insertParagraph')&&S.indent){e.preventDefault();handled=true;newlineIndent();hideSug();return}
+  if(t==='insertText'&&e.data&&e.data.length===1&&S.close){
+    const d=e.data,nx=v[b]||'',pv=v[a-1]||'';
+    if(CLOSERS.includes(d)&&a===b&&nx===d){e.preventDefault();handled=true;ta.setSelectionRange(a+1,a+1);afterEdit(d);return}
+    if(PAIR[d]){
+      if(d==='"'&&(/\w/.test(pv)&&pv!=='r'&&pv!=='b'||/\w/.test(nx)))return;
+      if(a===b&&/\w/.test(nx)&&d!=='"')return;
+      e.preventDefault();handled=true;const mid=v.slice(a,b);ins(d+mid+PAIR[d]);ta.setSelectionRange(a+1,a+1+mid.length);afterEdit(d);return;
+    }
+  }
+  if(t==='insertText'&&e.data==='\t'){e.preventDefault();handled=true;indentSel(1);return}
+  if(t==='deleteContentBackward'&&a===b&&a>0){
+    const pv=v[a-1],nx=v[a];
+    if(S.close&&PAIR[pv]&&PAIR[pv]===nx){e.preventDefault();handled=true;ins('',a-1,a+1);return}
+    const L=curLine(a),bf=v.slice(L.s,a);
+    if(S.indent&&bf.length>=2&&/^ +$/.test(bf)){e.preventDefault();handled=true;const n=(bf.length-1)%4+1;ins('',a-n,a);return}
+  }
+});
+ta.addEventListener('input',e=>{
+  if(prog)return;
+  const t=e.inputType;
+  if(!handled){
+    if((t==='insertLineBreak'||t==='insertParagraph'||(t==='insertText'&&e.data==='\n'))&&S.indent){
+      const p=ta.selectionStart,prevL=curLine(p-1),cp=codePart(prevL.t);let ind=indOf(prevL.t);
+      if(/[(\[{]$/.test(cp)||/=>\s*$/.test(cp))ind+=4;
+      if(ind)ins(' '.repeat(ind));
+    }else if(t==='insertText'&&e.data&&S.close){
+      const d=e.data.slice(-1),p=ta.selectionStart,v=ta.value,nx=v[p]||'';
+      if('([{'.includes(d)&&!/\w/.test(nx)){ins(PAIR[d]);ta.setSelectionRange(p,p)}
+    }
+  }
+  handled=false;
+  refresh();
+  afterEdit(e.data||'');
+});
+ta.addEventListener('compositionend',()=>{setTimeout(()=>afterEdit(''),0)});
+function afterEdit(d){
+  if(d&&/[}\])]$/.test(d))dedentCloser();
+  refresh();reveal();queueComp();
+}
+function indentSel(dir){
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+  if(a===b&&dir>0){const L=curLine(a),col=a-L.s;ins(' '.repeat(4-col%4));return}
+  const s=v.lastIndexOf('\n',a-1)+1;let e=v.indexOf('\n',b-(b>a&&v[b-1]==='\n'?1:0));if(e<0)e=v.length;
+  const lines=v.slice(s,e).split('\n');let d0=0,dt=0;
+  const nl=lines.map((l,i)=>{let r;if(dir>0)r='    '+l;else{const k=Math.min(4,indOf(l));r=l.slice(k)}const dd=r.length-l.length;if(i===0)d0=dd;dt+=dd;return r});
+  ins(nl.join('\n'),s,e);
+  if(a===b){const c=Math.max(s,a+d0);ta.setSelectionRange(c,c)}else ta.setSelectionRange(Math.max(s,a+d0),b+dt);
+}
+ta.addEventListener('keydown',e=>{
+  if(sug.classList.contains('show')){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();kbdSel=true;selI=(selI+(e.key==='ArrowDown'?1:-1)+cur.length)%cur.length;markSel();return}
+    if(e.key==='Tab'||(e.key==='Enter'&&kbdSel)){e.preventDefault();accept(selI);return}
+    if(e.key==='Escape'){hideSug();return}
+  }
+  if(e.key==='Tab'){e.preventDefault();indentSel(e.shiftKey?-1:1);return}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return}
+  if(e.key===' '&&e.ctrlKey){e.preventDefault();queueComp(true);return}
+  if(e.key==='/'&&(e.ctrlKey||e.metaKey)){e.preventDefault();toggleComment();return}
+});
+function toggleComment(){
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,s=v.lastIndexOf('\n',a-1)+1;let e=v.indexOf('\n',b);if(e<0)e=v.length;
+  const lines=v.slice(s,e).split('\n'),all=lines.filter(l=>l.trim()).every(l=>/^\s*\/\//.test(l));
+  const nl=lines.map(l=>!l.trim()?l:all?l.replace(/^(\s*)\/\/ ?/,'$1'):l.replace(/^(\s*)/,'$1// '));ins(nl.join('\n'),s,e);
+}
+['keyup','click','select'].forEach(ev=>ta.addEventListener(ev,()=>{moveCurl();renderGutCur()}));
+document.addEventListener('selectionchange',()=>{if(document.activeElement===ta){moveCurl();renderGutCur()}});
+let lastCur=0;function renderGutCur(){const c=lineOf(ta.selectionStart)+1;if(c!==lastCur){lastCur=c;renderGut()}}
+ta.addEventListener('focus',()=>{if(innerWidth<900&&!running)showOut(false)});
+ta.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ta)hideSug()},200));
+function gotoLine(n){const v=ta.value;let p=0;for(let i=1;i<n;i++){const j=v.indexOf('\n',p);if(j<0)break;p=j+1}const e=curLine(p);ta.focus({preventScroll:true});ta.setSelectionRange(p+indOf(e.t),p+indOf(e.t));moveCurl();renderGut();reveal()}
+
+// ---------- Autocomplete ----------
+const SNIP=[
+ ['main','fn main() {\n    $0\n}','fn main'],['fn','fn $0() {\n    \n}','function'],['for','for i in 0..10 {\n    $0\n}','for … in range'],['fore','for item in $0.iter() {\n    \n}','for … in iter'],
+ ['if','if $0 {\n    \n}','if block'],['ifel','if $0 {\n    \n} else {\n    \n}','if / else'],['iflet','if let Some(x) = $0 {\n    \n}','if let Some'],['while','while $0 {\n    \n}','while loop'],['loop','loop {\n    $0\n}','loop'],
+ ['match','match $0 {\n    _ => {}\n}','match'],['struct','struct $0 {\n    \n}','struct'],['impl','impl $0 {\n    \n}','impl'],['enum','enum $0 {\n    \n}','enum'],
+ ['pl','println!("{}", $0);','println {}'],['pd','println!("{:?}", $0);','println {:?}'],['letm','let mut $0 = ','let mut'],
+ ['input','let mut line = String::new();\nstd::io::stdin().read_line(&mut line).expect("read failed");\nlet $0 = line.trim();','read a line'],
+ ['test','#[test]\nfn $0() {\n    assert_eq!(1 + 1, 2);\n}','test fn']
+];
+const METHODS='len push pop iter iter_mut into_iter map filter filter_map collect sum product count enumerate rev zip chain unwrap expect unwrap_or unwrap_or_else unwrap_or_default is_some is_none is_ok is_err ok err map_err and_then to_string to_owned to_uppercase to_lowercase trim split split_whitespace chars bytes parse clone as_str as_ref contains insert remove get get_mut keys values entry or_insert or_default sort sort_by sort_by_key sort_unstable dedup join lines read_line max min max_by_key min_by_key abs pow sqrt powi powf first last is_empty extend retain fold any all position find take skip step_by windows chunks starts_with ends_with replace push_str truncate clear capacity borrow borrow_mut lock as_bytes cloned copied flatten flat_map peekable next nth last_mut swap reverse binary_search concat repeat format abs_diff checked_add saturating_sub wrapping_add to_vec'.split(' ');
+const PATHS='new from with_capacity default stdin stdout io collections fmt HashMap HashSet BTreeMap VecDeque Display Debug Write Read BufRead MAX MIN PI E Ordering cmp mem swap replace thread sync Arc Mutex Rc RefCell env args process exit'.split(' ');
+const LOCAL=[...KW.map(k=>[k,'keyword']),...CONST.map(k=>[k,'keyword']),...PRIM.map(k=>[k,'type']),...TYPES.map(k=>[k,'type']),...MACROS.map(k=>[k,'macro']),['self','keyword'],['std','module']];
+let cur=[],selI=0,kbdSel=false,ctx=null,compT=0;
+function wordCtx(){
+  const p=ta.selectionStart;if(p!==ta.selectionEnd)return null;
+  const L=curLine(p),before=ta.value.slice(L.s,p);
+  if(inStrCom(before))return null;
+  const m=before.match(/([A-Za-z_]\w*)$/);const pre=m?m[1]:'';
+  const rest=before.slice(0,before.length-pre.length);
+  const dot=/[\w)\]?"]\.$/.test(rest)&&!/\.\.$/.test(rest),path=/::$/.test(rest);
+  if(!pre&&!dot&&!path)return null;
+  if(/^\d/.test(pre))return null;
+  return{pre,dot,path,pos:p,val:ta.value,from:p-pre.length};
+}
+function queueComp(force){
+  clearTimeout(compT);
+  if(!S.comp){hideSug();return}
+  const c=wordCtx();
+  if(!c){hideSug();return}
+  showSug(items(c),c);
+}
+function items(c){
+  const p=c.pre,lp=p.toLowerCase(),seen=new Set(),res=[];
+  const add=(n,k)=>{if(!seen.has(n)&&n!==p&&n.toLowerCase().startsWith(lp)){seen.add(n);res.push([n,k])}};
+  if(c.dot){METHODS.forEach(n=>add(n,'method'))}
+  else if(c.path){PATHS.forEach(n=>add(n,/^[A-Z]/.test(n)?'type':/^[a-z_]+$/.test(n)&&!['new','from','with_capacity','default','stdin','stdout','swap','replace','args','exit'].includes(n)?'module':'function'))}
+  else{
+    LOCAL.forEach(([n,k])=>add(n,k));
+    const names=new Set();(c.val.match(/[A-Za-z_]\w{1,}/g)||[]).forEach(w=>names.add(w));
+    names.forEach(n=>{if(!KWS.has(n)&&!PRS.has(n))add(n,'name')});
+  }
+  res.sort((a,b)=>(a[0].startsWith(p)?0:1)-(b[0].startsWith(p)?0:1)||(a[1]==='macro'&&p.length<3?-1:0)-(b[1]==='macro'&&p.length<3?-1:0)||a[0].length-b[0].length);
+  if(!c.dot&&!c.path&&p.length>=2){const sn=SNIP.filter(s=>s[0].startsWith(p)).map(s=>[s[2],'snippet',s[1]]);res.splice(Math.min(2,res.length),0,...sn.slice(0,2))}
+  return res.slice(0,40);
+}
+function showSug(list,c){
+  if(!S.comp)return;
+  if(!list.length){hideSug();return}
+  cur=list;selI=0;kbdSel=false;ctx=c;
+  const tag={function:'fn',method:'fn',type:'type',keyword:'kw',module:'mod',macro:'macro',name:'var',snippet:'snip'};
+  sug.innerHTML=cur.map((x,i)=>{const n=esc(x[0]),pl=c.pre.length;const lab=x[1]==='snippet'?n:'<b>'+esc(x[0].slice(0,pl))+'</b>'+esc(x[0].slice(pl));return'<button type="button" tabindex="-1" role="option" data-i="'+i+'" class="'+(x[1]==='snippet'?'snip':'')+(i===0?' sel':'')+'">'+lab+'<small>'+(tag[x[1]]||esc(x[1]||''))+'</small></button>'}).join('');
+  sug.classList.add('show');sug.scrollLeft=0;placeSug();
+}
+function placeSug(){
+  const {y}=caretXY(ctx?ctx.from:ta.selectionStart);
+  const below=y+LH+4,vis=edw.scrollTop+edw.clientHeight;
+  const top=(below+50>vis&&y-50>edw.scrollTop)?y-48:below;
+  const vw=edw.clientWidth-gut.offsetWidth-8;sug.style.maxWidth=vw+'px';sug.style.top=top+'px';
+  const x=caretXY(ctx?ctx.from:ta.selectionStart).x-6,w=sug.offsetWidth;
+  sug.style.left=Math.max(edw.scrollLeft+4,Math.min(x,edw.scrollLeft+vw-w))+'px';
+}
+function markSel(){sug.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===selI));const b=sug.children[selI];b&&b.scrollIntoView({block:'nearest',inline:'nearest'})}
+function hideSug(){sug.classList.remove('show');cur=[];kbdSel=false}
+sug.addEventListener('pointerdown',e=>e.preventDefault());
+sug.addEventListener('mousedown',e=>e.preventDefault());
+sug.addEventListener('click',e=>{const b=e.target.closest('button');if(b)accept(+b.dataset.i)});
+const STRMAC=new Set(['println!','print!','eprintln!','eprint!','format!','panic!']);
+function accept(i){
+  const x=cur[i],c=ctx;if(!x||!c)return;hideSug();
+  const v=ta.value,p=ta.selectionStart,L=curLine(c.from);
+  let end=p;while(/[\w!]/.test(v[end]||''))end++;
+  if(x[1]==='snippet'){
+    const base=' '.repeat(indOf(L.t));let t=x[2].replace(/\n/g,'\n'+base);const k=t.indexOf('$0');t=t.replace('$0','');
+    ins(t,c.from,end);const cpos=c.from+k;ta.setSelectionRange(cpos,cpos);afterSnip();return;
+  }
+  let t=x[0];const nx=v[end]||'';
+  if(x[1]==='macro'&&S.close&&nx!=='('&&nx!=='['){
+    let s,k;
+    if(t==='vec!'){s='vec![]';k=5}
+    else if(STRMAC.has(t)){s=t+'("")';k=t.length+2}
+    else{s=t+'()';k=t.length+1}
+    ins(s,c.from,end);ta.setSelectionRange(c.from+k,c.from+k);afterSnip();return;
+  }
+  const callable=(x[1]==='method'||x[1]==='function')&&nx!=='('&&!/^use\b/.test(L.t.trim());
+  const kwSpace=x[1]==='keyword'&&!['true','false','self','loop','else','break','continue','return'].includes(t)&&nx!==' ';
+  if(callable&&S.close){ins(t+'()',c.from,end);const cp=c.from+t.length+1;ta.setSelectionRange(cp,cp)}
+  else ins(t+(kwSpace?' ':''),c.from,end);
+  afterSnip();
+}
+function afterSnip(){refresh();reveal();ta.focus({preventScroll:true})}
+ta.addEventListener('scroll',()=>{if(ta.scrollTop||ta.scrollLeft){ta.scrollTop=0;ta.scrollLeft=0}});
+edw.addEventListener('scroll',()=>{if(sug.classList.contains('show'))placeSug()},{passive:true});
+
+// ---------- Symbol keys ----------
+const K1=[['Tab','tab','w'],['⇤','dedent','w'],['←','left','w'],['→','right','w'],['↑','up','w'],['↓','down','w'],['{',null],['}',null],['(',null],[')',null],['[',null],[']',null],[';',null],['::','',null],['&',null],['=',null],['↶','undo','w'],['↷','redo','w']];
+const K2=[['"',null],["'",null],['!',null],['<',null],['>',null],['->','',null],['=>','',null],['_',null],['.',null],[',',null],[':',null],['+',null],['-',null],['*',null],['/',null],['%',null],['|',null],['?',null],['#',null],['@',null],['\\',null],['^',null],['~',null],['⏎','enter','w']];
+const kb=(a)=>a.map(([l,act,c])=>'<button type="button" tabindex="-1" class="'+(c||'')+'" data-k="'+esc(l)+'" data-a="'+(act||'')+'" aria-label="'+esc(act||l)+'">'+esc(l)+'</button>').join('');
+$('k1').innerHTML=kb(K1);$('k2').innerHTML=kb(K2);
+$('keys').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('keys').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('keys').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(document.activeElement===$('stdin')&&b.dataset.a===''){const i=$('stdin');i.setRangeText(b.dataset.k,i.selectionStart,i.selectionEnd,'end');return}
+  ta.focus({preventScroll:true});
+  const a=b.dataset.a,k=b.dataset.k,p=ta.selectionStart,v=ta.value;
+  if(a==='tab')indentSel(1);
+  else if(a==='dedent')indentSel(-1);
+  else if(a==='left'){const q=Math.max(0,(p===ta.selectionEnd?p:p+1)-1);ta.setSelectionRange(q,q)}
+  else if(a==='right'){const q=Math.min(v.length,ta.selectionEnd+1);ta.setSelectionRange(q,q)}
+  else if(a==='up'||a==='down'){const L=curLine(p),col=p-L.s;let q;if(a==='up'){if(L.s===0)q=0;else{const P=curLine(L.s-1);q=P.s+Math.min(col,P.t.length)}}else{if(L.e>=v.length)q=v.length;else{const N=curLine(L.e+1);q=N.s+Math.min(col,N.t.length)}}ta.setSelectionRange(q,q)}
+  else if(a==='undo'){document.execCommand('undo');refresh()}
+  else if(a==='redo'){document.execCommand('redo');refresh()}
+  else if(a==='enter'){if(S.indent)newlineIndent();else ins('\n')}
+  else{
+    const nx=v[ta.selectionEnd]||'';
+    if(S.close&&CLOSERS.includes(k)&&p===ta.selectionEnd&&nx===k){ta.setSelectionRange(p+1,p+1)}
+    else if(S.close&&PAIR[k]&&!(k==='"'&&/\w/.test(v[p-1]||''))){const mid=v.slice(p,ta.selectionEnd);ins(k+mid+PAIR[k]);ta.setSelectionRange(p+1,p+1+mid.length)}
+    else ins(k==='->'||k==='=>'?' '+k+' ':k);
+    if(/^[}\])]$/.test(k))dedentCloser();
+  }
+  moveCurl();renderGutCur();reveal();
+  if(a===''&&(k==='.'||k==='_'||k==='::'))queueComp();else if(a!=='')hideSug();else queueComp();
+});
+
+// ---------- Examples, files ----------
+const EX=[
+['Hello',`// Hello! Change the code and press Run
+fn main() {
+    let name = "Sunil";
+    println!("Hello, {name}!");
+    println!("2 + 3 = {}", 2 + 3);
+}
+`],
+['Variables & types',`fn main() {
+    let x = 5;          // can't change (immutable)
+    let mut y = 10;     // mut lets it change
+    y += x;
+
+    let pi: f64 = 3.14159;
+    let ok: bool = true;
+    let letter: char = 'R';
+    let word: &str = "rust";
+    let owned: String = String::from("Kerala");
+
+    println!("x = {x}, y = {y}");
+    println!("pi = {pi:.2}, ok = {ok}, letter = {letter}");
+    println!("{} has {} letters", owned, owned.len());
+    println!("{}", word.to_uppercase());
+}
+`],
+['Loops',`fn main() {
+    // for loop over a range
+    for i in 1..=5 {
+        println!("{} x 7 = {}", i, i * 7);
+    }
+
+    // while loop
+    let mut n = 10;
+    let mut total = 0;
+    while n > 0 {
+        total += n;
+        n -= 1;
+    }
+    println!("Sum of 1..10 = {total}");
+
+    // loop with break value
+    let mut count = 0;
+    let result = loop {
+        count += 1;
+        if count == 4 {
+            break count * 10;
+        }
+    };
+    println!("loop gave {result}");
+}
+`],
+['Functions',`fn is_prime(n: u32) -> bool {
+    if n < 2 {
+        return false;
+    }
+    let mut d = 2;
+    while d * d <= n {
+        if n % d == 0 {
+            return false;
+        }
+        d += 1;
+    }
+    true
+}
+
+fn main() {
+    let primes: Vec<u32> = (0..50).filter(|&n| is_prime(n)).collect();
+    println!("{:?}", primes);
+}
+`],
+['Vec & HashMap',`use std::collections::HashMap;
+
+fn main() {
+    let mut marks: HashMap<&str, u32> = HashMap::new();
+    marks.insert("Anu", 86);
+    marks.insert("Rahul", 72);
+    marks.insert("Meera", 94);
+    marks.insert("Arjun", 65);
+
+    let mut list: Vec<(&str, u32)> = marks.into_iter().collect();
+    list.sort_by(|a, b| b.1.cmp(&a.1));
+
+    for (name, mark) in &list {
+        let grade = if *mark >= 85 { "A" } else if *mark >= 70 { "B" } else { "C" };
+        println!("{:<6} {:>3}  {}", name, mark, grade);
+    }
+    let total: u32 = list.iter().map(|(_, m)| m).sum();
+    println!("Average: {:.1}", total as f64 / list.len() as f64);
+}
+`],
+['Struct & impl',`struct BankAccount {
+    owner: String,
+    balance: i64,
+}
+
+impl BankAccount {
+    fn new(owner: &str, balance: i64) -> Self {
+        BankAccount { owner: owner.to_string(), balance }
+    }
+
+    fn deposit(&mut self, amount: i64) {
+        self.balance += amount;
+    }
+
+    fn withdraw(&mut self, amount: i64) -> Result<i64, String> {
+        if amount > self.balance {
+            return Err(String::from("Not enough money"));
+        }
+        self.balance -= amount;
+        Ok(self.balance)
+    }
+}
+
+fn main() {
+    let mut acc = BankAccount::new("Sunil", 1000);
+    acc.deposit(500);
+    println!("{} has {}", acc.owner, acc.balance);
+    match acc.withdraw(5000) {
+        Ok(left) => println!("Left: {left}"),
+        Err(e) => println!("Error: {e}"),
+    }
+}
+`],
+['Enum & match',`enum Shape {
+    Circle(f64),
+    Rectangle(f64, f64),
+    Square(f64),
+}
+
+fn area(s: &Shape) -> f64 {
+    match s {
+        Shape::Circle(r) => 3.14159 * r * r,
+        Shape::Rectangle(w, h) => w * h,
+        Shape::Square(a) => a * a,
+    }
+}
+
+fn main() {
+    let shapes = vec![Shape::Circle(2.0), Shape::Rectangle(3.0, 4.0), Shape::Square(5.0)];
+    for s in &shapes {
+        println!("area = {:.2}", area(s));
+    }
+}
+`],
+['Option & Result',`fn divide(a: f64, b: f64) -> Option<f64> {
+    if b == 0.0 { None } else { Some(a / b) }
+}
+
+fn main() {
+    match divide(10.0, 4.0) {
+        Some(v) => println!("10 / 4 = {v}"),
+        None => println!("can't divide by zero"),
+    }
+    println!("{:?}", divide(1.0, 0.0));
+
+    let good: Result<i32, _> = "42".parse::<i32>();
+    let bad: Result<i32, _> = "abc".parse::<i32>();
+    println!("{:?}", good);
+    println!("{:?}", bad);
+    println!("{}", bad.unwrap_or(0));
+}
+`],
+['Ownership & borrowing',`fn length(s: &String) -> usize {   // borrows, doesn't take ownership
+    s.len()
+}
+
+fn add_world(s: &mut String) {       // mutable borrow
+    s.push_str(", world");
+}
+
+fn main() {
+    let mut s = String::from("hello");
+    let n = length(&s);
+    add_world(&mut s);
+    println!("{s} (was {n} letters)");
+
+    let a = String::from("moved");
+    let b = a;                // ownership moves to b
+    // println!("{a}");       // remove // to see the error
+    println!("{b}");
+}
+`],
+['Input (read_line)',`use std::io;
+
+// Type the input lines in the Input box (below the output) before you press Run.
+// Example input:
+// Sunil
+// 30
+fn main() {
+    let mut name = String::new();
+    io::stdin().read_line(&mut name).expect("read failed");
+
+    let mut age = String::new();
+    io::stdin().read_line(&mut age).expect("read failed");
+    let age: u32 = age.trim().parse().unwrap_or(0);
+
+    println!("Hello, {}!", name.trim());
+    println!("In 10 years you will be {}.", age + 10);
+}
+`,'Sunil\n30'],
+['Error example',`// This code has a mistake on purpose.
+// Run it, then tap "Go to line" in the output.
+fn main() {
+    let numbers = vec![4, 8, 15];
+    let total: i32 = numbers.iter().sum();
+    let label: i32 = "total";
+    println!("{label} {total}");
+}
+`],
+];
+$('ex').innerHTML+=EX.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+'</option>').join('');
+function setCode(t){ins(t,0,ta.value.length);ta.setSelectionRange(0,0);edw.scrollTop=0;edw.scrollLeft=0;moveCurl();renderGut()}
+$('ex').addEventListener('change',e=>{const i=e.target.value;if(i!==''){setCode(EX[i][1]);if(EX[i][2]){$('stdin').value=EX[i][2];toggleStdin(true)}e.target.value='';ta.blur();hideSug()}});
+$('newf').addEventListener('click',()=>{setCode('fn main() {\n    \n}\n');ta.setSelectionRange(16,16);ta.focus()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ta.value);$('copy').textContent='Copied'}catch(e){ta.focus();ta.select();$('copy').textContent='Selected, copy it'}setTimeout(()=>$('copy').textContent='Copy code',1800)});
+
+// ---------- Start ----------
+let initial=EX[0][1];
+try{const s=localStorage.getItem('rsed.code');if(s!=null&&s.trim())initial=s}catch(e){}
+ta.value=initial;measure();applyFs();refresh();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measure();moveCurl()});
+new ResizeObserver(()=>{measure();moveCurl();if(sug.classList.contains('show'))placeSug()}).observe(edw);
+setRunBtn();
+sysMsg('Write Rust code above and press Run. The code is compiled on a Rust server and the output shows here (internet needed). Tap "How it works" for details.\nകോഡ് എഴുതി Run അമർത്തുക. ഔട്ട്പുട്ട് ഇവിടെ കാണാം.');
+setStatus('Checking Rust server…');
+checkPlay();
+}
+</script>
+</body>
+</html>
