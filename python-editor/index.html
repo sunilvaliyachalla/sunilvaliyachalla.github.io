@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Python editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14161b;--pan:#1c1f26;--pan2:#242832;--line:#2e333e;--ink:#e4e7ec;--dim:#8d95a5;--acc:#4b8fd6;--acc2:#7ab8ff;--err:#ff6b6b;--ok:#7fd8a0;--fs:16px;--lh:1.55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,select{font:inherit;color:inherit}
+button{background:var(--pan2);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+button:active{filter:brightness(1.3)}
+#app{display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+header{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-left,0px));background:var(--pan);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
+.logo svg{flex:none}
+#status{font-size:13px;color:var(--dim);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status.ok{color:var(--ok)}#status.bad{color:var(--err)}
+#run{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;min-width:92px;display:flex;align-items:center;justify-content:center;gap:6px}
+#run[disabled]{opacity:.55}
+#run.stop{background:#c4473f;border-color:#c4473f}
+.tools{display:flex;gap:6px;padding:6px 12px;overflow-x:auto;background:var(--pan);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tools>*{flex:none}
+.tg{display:flex;align-items:center;gap:7px;font-size:14px;min-height:36px;border-radius:18px;padding:0 12px 0 8px}
+.tg i{width:30px;height:18px;border-radius:9px;background:#454b58;position:relative;transition:background .15s}
+.tg i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#cfd4dc;transition:transform .15s}
+.tg[aria-pressed=true] i{background:var(--acc)}
+.tg[aria-pressed=true] i::after{transform:translateX(12px);background:#fff}
+.sm{min-height:36px;font-size:14px;border-radius:18px}
+select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max-width:170px}
+#main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.edcol{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+@media(min-width:900px){#main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}#outHead .tgl{display:none}}
+.edw{position:relative;overflow:auto;background:var(--bg);overscroll-behavior:contain}
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:100%;width:max-content;min-width:100%}
+.gut{position:sticky;left:0;z-index:2;background:var(--bg);color:#5b6372;text-align:right;padding:10px 8px 10px 10px;font:var(--fs)/var(--lh) "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;user-select:none;border-right:1px solid var(--line);min-width:3.2em}
+.gut div.cur{color:#c6ccd6}.gut div.bad{color:#fff;background:#8f2f2f;border-radius:4px}
+.stk{position:relative}
+.stk pre,.stk textarea{margin:0;padding:10px 40px 10px 12px;font:var(--fs)/var(--lh) "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre;tab-size:4;letter-spacing:0;border:0;font-variant-ligatures:none}
+.stk pre{color:var(--ink);pointer-events:none;min-height:100%}
+.stk textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;background:transparent;color:transparent;caret-color:#fff;outline:none;overflow:hidden}
+.stk textarea::selection{background:#3a5f8f;color:transparent}
+.curl{position:absolute;left:0;right:0;background:#ffffff0a;pointer-events:none}
+.k{color:#ff7eb6}.b{color:#6ec6ff}.s{color:#b9e28c}.n{color:#f7b267}.c{color:#7b8496;font-style:italic}.f{color:#82aaff}.d{color:#ffcb6b}.o{color:#89ddff}.sf{color:#f78c6c}.cn{color:#f7b267}
+#sug{position:absolute;z-index:5;display:none;gap:4px;padding:4px;background:#2a2f3a;border:1px solid #47506a;border-radius:10px;box-shadow:0 8px 22px #0009;overflow-x:auto;max-width:calc(100% - 8px);scrollbar-width:none}
+#sug::-webkit-scrollbar{display:none}
+#sug.show{display:flex}
+#sug button{flex:none;min-height:38px;border-radius:7px;padding:0 10px;font:15px "JetBrains Mono",ui-monospace,monospace;background:#343a48;border-color:#434b5d;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#sug button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+#sug b{font-weight:600}
+#sug small{font:11px Inter,sans-serif;color:#aab3c3;opacity:.9}
+#sug button.sel small{color:#e8f1ff}
+#sug .snip{border-style:dashed}
+.keys{background:var(--pan);border-top:1px solid var(--line);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
+.krow{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.krow::-webkit-scrollbar{display:none}
+.krow button{flex:1 0 auto;min-width:42px;min-height:42px;padding:0 8px;font:17px "JetBrains Mono",ui-monospace,monospace;border-radius:7px;background:#2b303b}
+.krow button.w{font:600 13px Inter,sans-serif;color:#cfe3ff;background:#26364d;border-color:#35507a}
+#outWrap{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:#101216;border-top:1px solid var(--line);height:42vh}
+#outWrap.min{height:auto}
+#outWrap.min #oc{display:none}
+@media(min-width:900px){#outWrap{height:auto;border-top:0;border-left:1px solid var(--line)}#outWrap.min #oc{display:grid}}
+#outHead{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 12px;background:var(--pan);border-bottom:1px solid var(--line);font-size:14px}
+#outHead span{flex:1;color:var(--dim)}
+#outHead button{min-height:34px;font-size:13px}
+#oc{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#out{overflow:auto;padding:10px 12px;font:14.5px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}
+#out .e{color:var(--err)}#out .m{color:var(--dim);font-family:Inter,sans-serif;font-size:13.5px}#out .u{color:#9fd0ff}#out .r{color:#c9a6ff}
+#out .jump{color:var(--err);text-decoration:underline;cursor:pointer;background:none;border:0;min-height:0;padding:0;font:inherit}
+#out img{display:block;max-width:100%;background:#fff;border-radius:6px;margin:6px 0}
+.inrow{display:flex;gap:6px;align-items:center;margin:4px 0}
+.inrow input,#repl input,#stdin{flex:1;background:#1d2230;color:#fff;border:1px solid #3c4a66;border-radius:7px;min-height:40px;padding:0 10px;font:16px "JetBrains Mono",ui-monospace,monospace}
+#repl{display:flex;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);background:#14171d}
+#repl b{font:600 15px "JetBrains Mono",monospace;color:#c9a6ff}
+#stdinBox{display:none;padding:6px 8px;border-top:1px solid var(--line);background:#14171d;font-size:13px;color:var(--dim)}
+#stdinBox.show{display:block}
+#stdin{width:100%;min-height:44px;height:44px;padding:6px 10px;margin-top:4px;resize:vertical}
+.hint{font-size:12.5px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M15.8 2c-7 0-6.6 3-6.6 3v3.2h6.8v1H6.6S2 8.7 2 15.9s4 6.9 4 6.9h2.4v-3.3s-.1-4 4-4h6.8s3.8.1 3.8-3.7V5.6S23.6 2 15.8 2zm-3.7 2.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill="#4b8fd6"/><path d="M16.2 30c7 0 6.6-3 6.6-3v-3.2H16v-1h9.4s4.6.5 4.6-6.7-4-6.9-4-6.9h-2.4v3.3s.1 4-4 4h-6.8s-3.8-.1-3.8 3.7v6.2S8.4 30 16.2 30zm3.7-2.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z" fill="#ffd43b"/></svg>main.py</div>
+  <div id="status">Loading Python…</div>
+  <button id="run" disabled title="Run (Ctrl+Enter)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="runIco" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span id="runTx">Run</span></button>
+ </header>
+ <div class="tools" role="toolbar" aria-label="Editor settings">
+  <button class="tg" id="tIndent" aria-pressed="true"><i></i>Auto-indent</button>
+  <button class="tg" id="tComp" aria-pressed="true"><i></i>Autocomplete</button>
+  <button class="tg" id="tClose" aria-pressed="true"><i></i>Close ( ) " "</button>
+  <select class="sm" id="ex" aria-label="Examples"><option value="">Examples…</option></select>
+  <button class="sm" id="fMinus" aria-label="Smaller text">A−</button>
+  <button class="sm" id="fPlus" aria-label="Bigger text">A+</button>
+  <button class="sm" id="copy">Copy code</button>
+  <button class="sm" id="newf">New</button>
+  <button class="sm" id="tStdin">Input box</button>
+ </div>
+ <div id="main">
+ <div class="edcol">
+  <div class="edw" id="edw">
+   <div class="ed">
+    <div class="gut" id="gut" aria-hidden="true"></div>
+    <div class="stk" id="stk">
+     <div class="curl" id="curl"></div>
+     <pre aria-hidden="true"><code id="hl"></code></pre>
+     <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code" enterkeyhint="enter"></textarea>
+     <div id="sug" role="listbox" aria-label="Suggestions"></div>
+    </div>
+   </div>
+  </div>
+ <div class="keys" id="keys" aria-label="Symbol keys">
+  <div class="krow" id="k1"></div>
+  <div class="krow" id="k2"></div>
+ </div>
+ </div>
+ <div id="outWrap">
+  <div id="outHead"><span id="outTitle">Output · ഔട്ട്പുട്ട്</span><button id="clr">Clear</button><button class="tgl" id="outTg" aria-expanded="true">Hide</button></div>
+  <div id="oc">
+   <div id="out" aria-live="polite"></div>
+   <div>
+    <div id="stdinBox"><span class="hint">Lines for input(), one per line. Used only when this browser can't pause for typing. · input() നുള്ള വരികൾ</span><textarea id="stdin" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+    <form id="repl"><b>&gt;&gt;&gt;</b><input id="replIn" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Try a line of Python here" enterkeyhint="go"><button>Go</button></form>
+   </div>
+  </div>
+ </div>
+ </div>
+</div>
+<script>
+{
+// ---------- Python engine (runs in a Web Worker, or in the page as a fallback) ----------
+function engine(send, loadScript){
+  const BASE='https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
+  let py=null, H=null, askRes=null;
+  const dO=new TextDecoder(), dE=new TextDecoder();
+  const PY=`
+import sys, builtins, json, traceback, ast, io, base64, os, re, keyword
+import pyhost
+os.environ['MPLBACKEND']='Agg'
+_S={'ns':{'__name__':'__main__'},'stdin':[],'jedi':False}
+def _input(prompt=''):
+    p='' if prompt is None else str(prompt)
+    sys.stdout.write(p); sys.stdout.flush(); sys.stderr.flush()
+    ok=False
+    try:
+        from pyodide.ffi import can_run_sync, run_sync
+        ok=can_run_sync()
+    except Exception:
+        ok=False
+    if ok:
+        return str(run_sync(pyhost.ask()))
+    if _S['stdin']:
+        s=_S['stdin'].pop(0)
+        sys.stdout.write(s+'\\n')
+        return s
+    raise EOFError('input() has no value. Type your input lines in the Input box, then Run again.')
+builtins.input=_input
+def _show():
+    m=sys.modules.get('matplotlib.pyplot')
+    if not m: return
+    for n in m.get_fignums():
+        b=io.BytesIO(); m.figure(n).savefig(b,format='png',dpi=110,bbox_inches='tight')
+        pyhost.img(base64.b64encode(b.getvalue()).decode())
+    m.close('all')
+def _mpl():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    plt.show=lambda *a,**k:_show()
+def _keep(f):
+    fn=f.filename or ''
+    return not (fn.startswith('<exec>') or '/_pyodide/' in fn or fn.endswith('/pyodide/_base.py') or fn.endswith('/pyodide/ffi/__init__.py'))
+def _fmt(e):
+    te=traceback.TracebackException.from_exception(e)
+    te.__cause__=None; te.__context__=None
+    te.stack=traceback.StackSummary.from_list([f for f in te.stack if _keep(f)])
+    return ''.join(te.format())
+def _line(e,name):
+    if isinstance(e,SyntaxError) and e.filename==name: return e.lineno or 0
+    ln=0; tb=e.__traceback__
+    while tb:
+        if tb.tb_frame.f_code.co_filename==name: ln=tb.tb_lineno
+        tb=tb.tb_next
+    return ln
+def _flush():
+    try: sys.stdout.flush(); sys.stderr.flush()
+    except Exception: pass
+def _run(src, stdin):
+    _S['stdin']=list(stdin)
+    ns={'__name__':'__main__','__builtins__':builtins}
+    _S['ns']=ns
+    ln=0
+    try:
+        if 'matplotlib' in src: _mpl()
+        code=compile(src,'main.py','exec')
+        exec(code,ns)
+    except SystemExit as e:
+        if e.code not in (None,0): sys.stderr.write('SystemExit: '+str(e.code)+'\\n')
+    except BaseException as e:
+        _flush(); sys.stderr.write(_fmt(e)); ln=_line(e,'main.py')
+    finally:
+        try: _show()
+        except Exception as e: sys.stderr.write('Plot error: '+repr(e)+'\\n')
+        _flush()
+    return ln
+def _repl(src):
+    ns=_S['ns']
+    try:
+        if 'matplotlib' in src: _mpl()
+        try: code=compile(src,'<stdin>','single')
+        except SyntaxError: code=compile(src,'<stdin>','exec')
+        exec(code,ns)
+    except SystemExit: pass
+    except BaseException as e:
+        _flush(); sys.stderr.write(_fmt(e))
+    finally:
+        try: _show()
+        except Exception: pass
+        _flush()
+def _complete(src,line,col):
+    out=[]
+    if _S['jedi']:
+        try:
+            import jedi
+            for c in jedi.Interpreter(src,[_S['ns']]).complete(line,col):
+                if len(out)>=40: break
+                out.append([c.name,c.type])
+            return json.dumps(out)
+        except Exception:
+            out=[]
+    lines=src.split('\\n')
+    before=lines[line-1][:col] if 0<line<=len(lines) else ''
+    m=re.search(r'[A-Za-z_][\\w.]*$',before)
+    if not m: return '[]'
+    import rlcompleter
+    c=rlcompleter.Completer(_S['ns']); i=0
+    while i<60:
+        try: r=c.complete(m.group(0),i)
+        except Exception: r=None
+        if r is None: break
+        i+=1
+        nm=r.split('.')[-1]
+        k='function' if nm.endswith('(') else ('keyword' if keyword.iskeyword(nm.strip()) else 'instance')
+        out.append([nm.rstrip('( '),k])
+    return json.dumps(out)
+`;
+  async function boot(){
+    try{
+      send({t:'status',s:'Downloading Python (first time is about 10 MB)…'});
+      await loadScript(BASE+'pyodide.js');
+      send({t:'status',s:'Starting Python…'});
+      py=await self.loadPyodide({indexURL:BASE});
+      py.setStdout({write(b){send({t:'out',s:dO.decode(b,{stream:true})});return b.length}});
+      py.setStderr({write(b){send({t:'err',s:dE.decode(b,{stream:true})});return b.length}});
+      py.registerJsModule('pyhost',{
+        img:s=>send({t:'img',s}),
+        ask:()=>new Promise(r=>{askRes=r;send({t:'input'})})
+      });
+      py.runPython(PY);
+      H={run:py.globals.get('_run'),repl:py.globals.get('_repl'),comp:py.globals.get('_complete')};
+      const jspi=typeof WebAssembly.Suspending==='function'&&typeof H.run.callPromising==='function';
+      send({t:'ready',v:py.runPython('import sys;sys.version.split()[0]'),jspi});
+      loadJedi();
+    }catch(e){send({t:'fatal',s:String(e&&e.message||e)})}
+  }
+  async function loadJedi(){
+      try{
+        await py.loadPackage(['jedi'],{messageCallback:()=>{},errorCallback:()=>{}});
+        py.runPython("import jedi\n_S['jedi']=True\njedi.Interpreter('import os\\nos.pa',[{}]).complete(2,5)");
+        send({t:'jedi',ok:true});
+      }catch(e){send({t:'jedi',ok:false})}
+  }
+  async function call(fn,...a){
+    if(typeof fn.callPromising==='function'&&typeof WebAssembly.Suspending==='function') return await fn.callPromising(...a);
+    return fn(...a);
+  }
+  const bootP=boot();
+  return async function(m){
+    if(m.t==='stdin'){if(askRes){const r=askRes;askRes=null;r(m.s)}return}
+    await bootP;
+    if(!H) return;
+    if(m.t==='run'){
+      let line=0;
+      try{
+        if(/^\s*(import|from)\s/m.test(m.src)){
+          await py.loadPackagesFromImports(m.src,{messageCallback:s=>send({t:'sys',s}),errorCallback:s=>send({t:'sys',s})});
+        }
+        line=await call(H.run,m.src,py.toPy(m.stdin||[]));
+      }catch(e){send({t:'err',s:String(e&&e.message||e)+'\n'})}
+      send({t:'done',id:m.id,line:Number(line)||0});
+    }else if(m.t==='repl'){
+      try{
+        if(/^\s*(import|from)\s/m.test(m.src)) await py.loadPackagesFromImports(m.src,{messageCallback:s=>send({t:'sys',s})});
+        await call(H.repl,m.src);
+      }catch(e){send({t:'err',s:String(e&&e.message||e)+'\n'})}
+      send({t:'done',id:m.id,line:0});
+    }else if(m.t==='comp'){
+      let items=[];
+      try{items=JSON.parse(H.comp(m.src,m.line,m.col))}catch(e){}
+      send({t:'comp',id:m.id,items});
+    }
+  };
+}
+
+// ---------- Engine host ----------
+const $=i=>document.getElementById(i);
+const ta=$('code'),hl=$('hl'),gut=$('gut'),edw=$('edw'),sug=$('sug'),out=$('out'),stk=$('stk'),curl=$('curl');
+let W=null,inPage=null,ready=false,running=false,jediOn=false,jspi=false,runId=0,compId=0,pendingComp=null,errLine=0,bootT=Date.now();
+function post(m){if(W)W.postMessage(m);else if(inPage)inPage(m)}
+function onMsg(m){
+  switch(m.t){
+    case 'status':setStatus(m.s);break;
+    case 'ready':ready=true;jspi=m.jspi;setStatus('Python '+m.v+' ready · loading smart autocomplete…','ok');$('run').disabled=false;
+      if(!jspi){$('stdinBox').classList.add('show');$('tStdin').setAttribute('aria-pressed','true')}
+      if(!started){started=true;sysMsg('Python '+m.v+' is running on this device (WebAssembly). Write code above and press Run.\nകോഡ് എഴുതി Run അമർത്തുക. ചുവടെ >>> ൽ ഒരു വരി പരീക്ഷിക്കാം.')}
+      break;
+    case 'jedi':jediOn=m.ok;setStatus(m.ok?'Python ready · smart autocomplete on':'Python ready','ok');break;
+    case 'out':write(m.s,'');break;
+    case 'err':write(m.s,'e');break;
+    case 'sys':sysMsg(m.s);break;
+    case 'img':{flush();const im=document.createElement('img');im.alt='Plot from your code';im.src='data:image/png;base64,'+m.s;out.appendChild(im);scrollOut();break}
+    case 'input':askInput();break;
+    case 'done':finish(m.line);break;
+    case 'comp':if(pendingComp&&m.id===pendingComp.id){const p=pendingComp;pendingComp=null;if(p.pos===ta.selectionStart&&p.val===ta.value)showSug(m.items,p)}break;
+    case 'fatal':if(W&&!triedPage){triedPage=true;W.terminate();W=null;startInPage();break}setStatus('Python could not load','bad');sysMsg('Python could not load: '+m.s+'\nCheck your internet connection, then reload the page.','e');break;
+  }
+}
+let started=false,triedPage=false;
+function startEngine(){
+  ready=false;jediOn=false;bootT=Date.now();$('run').disabled=true;
+  try{
+    const src='const loadScript=u=>{importScripts(u)};const handle=('+engine.toString()+')(m=>postMessage(m),loadScript);onmessage=e=>handle(e.data);';
+    W=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    let ok=false;
+    W.onmessage=e=>{ok=true;onMsg(e.data)};
+    W.onerror=e=>{if(!ok){e.preventDefault&&e.preventDefault();W.terminate();W=null;startInPage()}};
+  }catch(e){W=null;startInPage()}
+}
+function startInPage(){bootT=Date.now();
+  const loadScript=u=>new Promise((res,rej)=>{if(self.loadPyodide)return res();const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('download failed'));document.head.appendChild(s)});
+  inPage=engine(m=>setTimeout(()=>onMsg(m)),loadScript);
+}
+let stBase='';
+function setStatus(s,c){const st=$('status');stBase=s;st.textContent=s;st.className=c||''}
+setInterval(()=>{if(!ready&&!$('status').className){const t=Math.round((Date.now()-bootT)/1000);if(t>1)$('status').textContent=stBase+' '+t+' s'}},1000);
+
+// ---------- Console ----------
+let buf='',bufCls='',rafQ=0;
+function write(s,cls){if(cls!==bufCls)flush();bufCls=cls;buf+=s;if(!rafQ)rafQ=requestAnimationFrame(flush)}
+function flush(){if(rafQ){cancelAnimationFrame(rafQ);rafQ=0}if(!buf)return;const sp=document.createElement('span');if(bufCls)sp.className=bufCls;sp.textContent=buf;buf='';out.appendChild(sp);trim();scrollOut()}
+function trim(){while(out.childNodes.length>4000)out.removeChild(out.firstChild)}
+function sysMsg(s,c){flush();const d=document.createElement('div');d.className=c||'m';d.textContent=s;out.appendChild(d);scrollOut()}
+function scrollOut(){out.scrollTop=out.scrollHeight}
+function askInput(){
+  flush();showOut(true);
+  const row=document.createElement('form');row.className='inrow';
+  const inp=document.createElement('input');inp.id='inp'+Date.now();inp.setAttribute('aria-label','Input for your program');inp.autocapitalize='off';inp.autocomplete='off';inp.spellcheck=false;inp.enterKeyHint='send';inp.placeholder='Type here, then Enter';
+  const b=document.createElement('button');b.textContent='Enter';
+  row.append(inp,b);out.appendChild(row);scrollOut();inp.focus({preventScroll:true});
+  row.onsubmit=e=>{e.preventDefault();const v=inp.value;row.remove();write(v+'\n','u');flush();post({t:'stdin',s:v})};
+}
+function finish(line){
+  flush();running=false;setRunBtn();
+  if(line>0){errLine=line;renderGut();const b=document.createElement('button');b.className='jump';b.textContent='↑ Go to line '+line+' in the editor';b.onclick=()=>gotoLine(line);out.appendChild(b);scrollOut()}
+  out.querySelectorAll('.inrow').forEach(r=>r.remove());
+}
+function setRunBtn(){$('runTx').textContent=running?'Stop':'Run';$('run').classList.toggle('stop',running);$('runIco').setAttribute('d',running?'M2.5 2.5h9v9h-9z':'M3 1.5v11l9-5.5z');$('run').disabled=!ready&&!running}
+function run(){
+  if(running){stopRun();return}
+  if(!ready)return;
+  hideSug();errLine=0;renderGut();showOut(true);
+  flush();if(out.childNodes.length)out.appendChild(document.createElement('hr')).style.cssText='border:0;border-top:1px dashed #333a46;margin:8px 0';
+  sysMsg('▶ Running main.py','r');
+  running=true;setRunBtn();
+  post({t:'run',id:++runId,src:ta.value,stdin:$('stdin').value.split('\n').filter((l,i,a)=>!(i===a.length-1&&l===''))});
+}
+function stopRun(){
+  if(W){W.terminate();W=null;running=false;sysMsg('■ Stopped. Restarting Python…','e');setRunBtn();startEngine()}
+  else sysMsg('Stop needs a Web Worker, which this browser blocked. Reload the page to stop.','e');
+}
+$('run').addEventListener('click',run);
+$('clr').addEventListener('click',()=>{out.textContent='';buf=''});
+$('repl').addEventListener('submit',e=>{
+  e.preventDefault();const i=$('replIn'),v=i.value;if(!v.trim()||!ready||running)return;
+  hist.push(v);hi=hist.length;i.value='';flush();write('>>> '+v+'\n','r');flush();running=true;setRunBtn();post({t:'repl',id:++runId,src:v});
+});
+const hist=[];let hi=0;
+$('replIn').addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){$('replIn').value=hist[--hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);$('replIn').value=hist[hi]||''}});
+function showOut(v){const w=$('outWrap');w.classList.toggle('min',!v);$('outTg').textContent=v?'Hide':'Show';$('outTg').setAttribute('aria-expanded',v)}
+$('outTg').addEventListener('click',()=>showOut($('outWrap').classList.contains('min')));
+$('outHead').addEventListener('click',e=>{if(e.target===$('outHead')||e.target===$('outTitle'))showOut(true)});
+$('tStdin').addEventListener('click',()=>{const on=!$('stdinBox').classList.contains('show');$('stdinBox').classList.toggle('show',on);$('tStdin').setAttribute('aria-pressed',on);if(on){showOut(true);$('stdin').focus()}});
+
+// ---------- Highlighting ----------
+const KW='False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case'.split(' ');
+const BI='abs aiter all anext any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip __import__ __name__ __main__ Exception BaseException ArithmeticError AssertionError AttributeError EOFError FileNotFoundError ImportError IndexError KeyError KeyboardInterrupt LookupError ModuleNotFoundError NameError NotImplementedError OSError OverflowError RecursionError RuntimeError StopIteration SyntaxError TypeError ValueError ZeroDivisionError NotImplemented Ellipsis'.split(' ');
+const KWS=new Set(KW),BIS=new Set(BI);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const TOK=/(#[^\n]*)|((?:[rRbBuUfF]{1,2})?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(@[A-Za-z_][\w.]*)|(\b(?:0[xXoObB][\da-fA-F_]+|\d[\d_]*\.?[\d_]*(?:[eE][+-]?\d+)?j?|\.\d[\d_]*(?:[eE][+-]?\d+)?j?)\b)|([A-Za-z_][\w]*)|([-+*/%=<>!&|^~:]+)/g;
+function highlight(src){
+  let o='',last=0,prev='';
+  src.replace(TOK,(m,c,s,d,n,id,op,i)=>{
+    o+=esc(src.slice(last,i));last=i+m.length;
+    let cl='';
+    if(c)cl='c';else if(s)cl='s';else if(d)cl='d';else if(n)cl='n';
+    else if(id){if(KWS.has(id))cl=(id==='True'||id==='False'||id==='None')?'cn':'k';else if(prev==='def'||prev==='class')cl='f';else if(id==='self'||id==='cls')cl='sf';else if(BIS.has(id))cl='b'}
+    else if(op)cl='o';
+    if(id)prev=id;else if(!/^\s*$/.test(m))prev='';
+    o+=cl?'<span class="'+cl+'">'+esc(m)+'</span>':esc(m);
+    return m;
+  });
+  return o+esc(src.slice(last))+'\n';
+}
+
+// ---------- Editor ----------
+const S={indent:true,comp:true,close:true,fs:16};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pyed.s')||'{}'))}catch(e){}
+function saveS(){try{localStorage.setItem('pyed.s',JSON.stringify(S))}catch(e){}}
+function bindTg(id,k){const b=$(id);b.setAttribute('aria-pressed',S[k]);b.addEventListener('click',()=>{S[k]=!S[k];b.setAttribute('aria-pressed',S[k]);saveS();if(k==='comp'&&!S.comp)hideSug()})}
+bindTg('tIndent','indent');bindTg('tComp','comp');bindTg('tClose','close');
+function applyFs(){document.documentElement.style.setProperty('--fs',S.fs+'px');measure();refresh()}
+$('fMinus').addEventListener('click',()=>{S.fs=Math.max(11,S.fs-1);saveS();applyFs()});
+$('fPlus').addEventListener('click',()=>{S.fs=Math.min(26,S.fs+1);saveS();applyFs()});
+let LH=24,CW=9.6,PADT=10,PADL=12;
+function measure(){const cs=getComputedStyle(ta);LH=parseFloat(cs.lineHeight)||S.fs*1.55;const c=document.createElement('canvas').getContext('2d');c.font=cs.fontSize+' '+cs.fontFamily;CW=c.measureText('MMMMMMMMMM').width/10||S.fs*.6}
+let lastLines=-1;
+function renderGut(){
+  const n=ta.value.split('\n').length,cur=lineOf(ta.selectionStart)+1;let h='';
+  for(let i=1;i<=n;i++)h+='<div'+(i===errLine?' class="bad"':i===cur?' class="cur"':'')+'>'+i+'</div>';
+  gut.innerHTML=h;lastLines=n;
+}
+function lineOf(p){let n=0,i=-1;while((i=ta.value.indexOf('\n',i+1))!==-1&&i<p)n++;return n}
+function refresh(){
+  hl.innerHTML=highlight(ta.value);renderGut();moveCurl();save();
+}
+function moveCurl(){const ln=lineOf(ta.selectionStart);curl.style.top=(PADT+ln*LH)+'px';curl.style.height=LH+'px'}
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('pyed.code',ta.value)}catch(e){}},400)}
+function caretXY(p){const v=ta.value,ls=v.lastIndexOf('\n',p-1)+1,ln=lineOf(p);return{x:PADL+(p-ls)*CW,y:PADT+ln*LH}}
+function reveal(){
+  const {x,y}=caretXY(ta.selectionEnd),gw=gut.offsetWidth;
+  if(y<edw.scrollTop)edw.scrollTop=y-4;else if(y+LH*2.2>edw.scrollTop+edw.clientHeight)edw.scrollTop=y+LH*2.2-edw.clientHeight;
+  const vx=x+gw;if(vx<edw.scrollLeft+gw+8)edw.scrollLeft=Math.max(0,vx-gw-20);else if(vx+24>edw.scrollLeft+edw.clientWidth)edw.scrollLeft=vx+60-edw.clientWidth;
+}
+let prog=false;
+function ins(text,selFrom,selTo){
+  ta.focus({preventScroll:true});
+  if(selFrom!=null)ta.setSelectionRange(selFrom,selTo);
+  prog=true;let ok=false;
+  try{ok=document.execCommand('insertText',false,text)}catch(e){}
+  if(!ok){ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');}
+  prog=false;refresh();
+}
+const curLine=p=>{const v=ta.value,s=v.lastIndexOf('\n',p-1)+1;let e=v.indexOf('\n',p);if(e<0)e=v.length;return{s,e,t:v.slice(s,e)}};
+const indOf=t=>t.match(/^ */)[0].length;
+const PAIR={'(':')','[':']','{':'}','"':'"',"'":"'"};
+const CLOSERS=')]}"\'';
+function codePart(t){let q=null,o='';for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='\\'){i++;continue}if(ch===q)q=null;continue}if(ch==='"'||ch==="'"){q=ch;continue}if(ch==='#')break;o+=ch}return o.trimEnd()}
+function inStrCom(t){let q=null;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='\\'){i++;continue}if(t.startsWith(q,i)){i+=q.length-1;q=null}continue}if(ch==='#')return true;if(ch==='"'||ch==="'"){q=t.startsWith(ch.repeat(3),i)?ch.repeat(3):ch;i+=q.length-1}}return!!q}
+function newlineIndent(){
+  const p=ta.selectionStart,L=curLine(p),before=ta.value.slice(L.s,p);
+  let ind=indOf(L.t);if(p-L.s<ind)ind=p-L.s;
+  const cp=codePart(before);
+  if(/:$/.test(cp))ind+=4;
+  else if(/[(\[{]$/.test(cp))ind+=4;
+  else if(/^\s*(return|pass|break|continue|raise)\b/.test(before))ind=Math.max(0,ind-4);
+  const nx=ta.value[ta.selectionEnd]||'';
+  if(/[(\[{]$/.test(cp)&&nx===PAIR[cp.slice(-1)]){const base=' '.repeat(indOf(L.t));const s='\n'+' '.repeat(ind)+'\n'+base;ins(s);const c=p+1+ind;ta.setSelectionRange(c,c);return}
+  ins('\n'+' '.repeat(ind));
+}
+function dedentKw(){
+  if(!S.indent)return;
+  const p=ta.selectionStart,L=curLine(p);
+  const m=L.t.match(/^( +)(else|elif\b.*|except\b.*|finally)\s*:\s*$/);if(!m)return;
+  const ci=m[1].length,kw=m[2].split(/\W/)[0];
+  const OPEN={else:/^(if|elif|for|while|try|except)\b/,elif:/^(if|elif)\b/,except:/^(try|except)\b/,finally:/^(try|except|else)\b/}[kw];
+  let i=L.s-1,ni=-1;
+  while(i>0){const pl=curLine(i),t=pl.t.trim(),pi=indOf(pl.t);if(t&&pi<=ci&&OPEN.test(t)){ni=pi;break}if(t&&pi<ci&&!OPEN.test(t))break;i=pl.s-1}
+  if(ni<0||ni===ci)return;
+  const off=p-L.s-ci;
+  ins(' '.repeat(ni),L.s,L.s+ci);const c=L.s+ni+off;ta.setSelectionRange(c,c);
+}
+let handled=false;
+ta.addEventListener('beforeinput',e=>{
+  if(prog)return;handled=false;if(!e.cancelable)return;
+  const t=e.inputType,a=ta.selectionStart,b=ta.selectionEnd,v=ta.value;
+  if((t==='insertLineBreak'||t==='insertParagraph')&&S.indent){e.preventDefault();handled=true;newlineIndent();hideSug();return}
+  if(t==='insertText'&&e.data&&e.data.length===1&&S.close){
+    const d=e.data,nx=v[b]||'',pv=v[a-1]||'';
+    if(CLOSERS.includes(d)&&a===b&&nx===d){e.preventDefault();handled=true;ta.setSelectionRange(a+1,a+1);afterEdit(d);return}
+    if(PAIR[d]){
+      if((d==='"'||d==="'")&&(/\w/.test(pv)||/\w/.test(nx)))return;
+      if(a===b&&/\w/.test(nx)&&d!=='"'&&d!=="'")return;
+      e.preventDefault();handled=true;const mid=v.slice(a,b);ins(d+mid+PAIR[d]);ta.setSelectionRange(a+1,a+1+mid.length);afterEdit(d);return;
+    }
+  }
+  if(t==='insertText'&&e.data==='\t'){e.preventDefault();handled=true;indentSel(1);return}
+  if(t==='deleteContentBackward'&&a===b&&a>0){
+    const pv=v[a-1],nx=v[a];
+    if(S.close&&PAIR[pv]&&PAIR[pv]===nx){e.preventDefault();handled=true;ins('',a-1,a+1);return}
+    const L=curLine(a),bf=v.slice(L.s,a);
+    if(S.indent&&bf.length>=2&&/^ +$/.test(bf)){e.preventDefault();handled=true;const n=(bf.length-1)%4+1;ins('',a-n,a);return}
+  }
+});
+ta.addEventListener('input',e=>{
+  if(prog)return;
+  const t=e.inputType;
+  if(!handled){
+    if((t==='insertLineBreak'||t==='insertParagraph'||(t==='insertText'&&e.data==='\n'))&&S.indent){
+      const p=ta.selectionStart,prevL=curLine(p-1),cp=codePart(prevL.t);let ind=indOf(prevL.t);
+      if(/[:(\[{]$/.test(cp))ind+=4;else if(/^\s*(return|pass|break|continue|raise)\b/.test(prevL.t))ind=Math.max(0,ind-4);
+      if(ind)ins(' '.repeat(ind));
+    }else if(t==='insertText'&&e.data&&S.close){
+      const d=e.data.slice(-1),p=ta.selectionStart,v=ta.value,nx=v[p]||'',pv=v[p-2]||'';
+      if('([{'.includes(d)&&!/\w/.test(nx)){ins(PAIR[d]);ta.setSelectionRange(p,p)}
+    }
+  }
+  handled=false;
+  refresh();
+  afterEdit(e.data||'');
+});
+ta.addEventListener('compositionend',()=>{setTimeout(()=>afterEdit(''),0)});
+function afterEdit(d){
+  if(d&&d.slice(-1)===':')dedentKw();
+  refresh();reveal();queueComp();
+}
+function indentSel(dir){
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+  if(a===b&&dir>0){const L=curLine(a),col=a-L.s;ins(' '.repeat(4-col%4));return}
+  const s=v.lastIndexOf('\n',a-1)+1;let e=v.indexOf('\n',b-(b>a&&v[b-1]==='\n'?1:0));if(e<0)e=v.length;
+  const lines=v.slice(s,e).split('\n');let d0=0,dt=0;
+  const nl=lines.map((l,i)=>{let r;if(dir>0)r='    '+l;else{const k=Math.min(4,indOf(l));r=l.slice(k)}const dd=r.length-l.length;if(i===0)d0=dd;dt+=dd;return r});
+  ins(nl.join('\n'),s,e);
+  if(a===b){const c=Math.max(s,a+d0);ta.setSelectionRange(c,c)}else ta.setSelectionRange(Math.max(s,a+d0),b+dt);
+}
+ta.addEventListener('keydown',e=>{
+  if(sug.classList.contains('show')){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();kbdSel=true;selI=(selI+(e.key==='ArrowDown'?1:-1)+cur.length)%cur.length;markSel();return}
+    if(e.key==='Tab'||(e.key==='Enter'&&kbdSel)){e.preventDefault();accept(selI);return}
+    if(e.key==='Escape'){hideSug();return}
+  }
+  if(e.key==='Tab'){e.preventDefault();indentSel(e.shiftKey?-1:1);return}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return}
+  if(e.key===' '&&e.ctrlKey){e.preventDefault();queueComp(true);return}
+  if(e.key==='/'&&(e.ctrlKey||e.metaKey)){e.preventDefault();toggleComment();return}
+});
+function toggleComment(){
+  const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,s=v.lastIndexOf('\n',a-1)+1;let e=v.indexOf('\n',b);if(e<0)e=v.length;
+  const lines=v.slice(s,e).split('\n'),all=lines.filter(l=>l.trim()).every(l=>/^\s*#/.test(l));
+  const nl=lines.map(l=>!l.trim()?l:all?l.replace(/^(\s*)# ?/,'$1'):l.replace(/^(\s*)/,'$1# '));ins(nl.join('\n'),s,e);
+}
+['keyup','click','select'].forEach(ev=>ta.addEventListener(ev,()=>{moveCurl();renderGutCur()}));
+document.addEventListener('selectionchange',()=>{if(document.activeElement===ta){moveCurl();renderGutCur()}});
+let lastCur=0;function renderGutCur(){const c=lineOf(ta.selectionStart)+1;if(c!==lastCur){lastCur=c;renderGut()}}
+ta.addEventListener('focus',()=>{if(innerWidth<900&&!running)showOut(false)});
+ta.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ta)hideSug()},200));
+function gotoLine(n){const v=ta.value;let p=0;for(let i=1;i<n;i++){const j=v.indexOf('\n',p);if(j<0)break;p=j+1}const e=curLine(p);ta.focus({preventScroll:true});ta.setSelectionRange(p+indOf(e.t),p+indOf(e.t));moveCurl();renderGut();reveal()}
+
+// ---------- Autocomplete ----------
+const SNIP=[
+ ['for','for i in range(10):\n    $0','for … in range'],['fore','for item in $0:\n    ','for … in list'],['if','if $0:\n    ','if block'],['ifel','if $0:\n    pass\nelse:\n    pass','if / else'],['elif','elif $0:\n    ','elif'],['while','while $0:\n    ','while loop'],
+ ['def','def $0():\n    ','function'],['class','class $0:\n    def __init__(self):\n        ','class'],['try','try:\n    $0\nexcept Exception as e:\n    print(e)','try / except'],['with','with open("$0") as f:\n    ','with open'],
+ ['pf','print(f"{$0}")','print f-string'],['inp','x = input("$0")','input()'],['main','if __name__ == "__main__":\n    $0','main guard'],['lc','[x for x in $0]','list comp']
+];
+const LOCAL=[...KW.map(k=>[k,'keyword']),...BI.filter(b=>!/^__/.test(b)).map(b=>[b,/^[A-Z]/.test(b)?'class':'function'])];
+let cur=[],selI=0,kbdSel=false,ctx=null,compT=0;
+function wordCtx(){
+  const p=ta.selectionStart;if(p!==ta.selectionEnd)return null;
+  const L=curLine(p),before=ta.value.slice(L.s,p);
+  if(inStrCom(before))return null;
+  const m=before.match(/([A-Za-z_]\w*)$/),dot=/\.\s*$/.test(before)||/\.[A-Za-z_]\w*$/.test(before);
+  const pre=m?m[1]:'';
+  if(!pre&&!/\.$/.test(before))return null;
+  if(/^\s*\d/.test(pre))return null;
+  return{pre,dot:/\.\w*$/.test(before),pos:p,line:lineOf(p)+1,col:p-L.s,val:ta.value,from:p-pre.length};
+}
+function queueComp(force){
+  clearTimeout(compT);
+  if(!S.comp){hideSug();return}
+  const c=wordCtx();
+  if(!c||(!force&&!c.dot&&c.pre.length<1)){hideSug();return}
+  ctx=c;
+  if(!c.dot)showSug(localItems(c),c,true);
+  else if(!ready||running)showSug(localItems(c),c,true);
+  if(ready&&!running)compT=setTimeout(()=>{const id=++compId;pendingComp=Object.assign({id},c);post({t:'comp',id,src:c.val,line:c.line,col:c.col})},jediOn?90:60);
+}
+function localItems(c){
+  if(c.dot)return[];
+  const p=c.pre,lp=p.toLowerCase(),seen=new Set(),res=[];
+  const names=new Set();(c.val.match(/[A-Za-z_]\w{1,}/g)||[]).forEach(w=>names.add(w));names.delete(p);
+  const add=(n,k)=>{if(!seen.has(n)&&n!==p&&n.toLowerCase().startsWith(lp)){seen.add(n);res.push([n,k])}};
+  LOCAL.forEach(([n,k])=>add(n,k));names.forEach(n=>{if(!KWS.has(n)&&!BIS.has(n))add(n,'name')});
+  res.sort((a,b)=>(a[0].startsWith(p)?0:1)-(b[0].startsWith(p)?0:1)||a[0].length-b[0].length);
+  return res.slice(0,30);
+}
+function showSug(items,c,local){
+  if(!S.comp)return;
+  let list=items.filter(([n])=>n!==c.pre&&(c.pre.startsWith('_')||!n.startsWith('_')||c.pre==='')).filter(([n])=>!/^__\w+__$/.test(n)||c.pre.startsWith('_'));
+  if(!local){const loc=localItems(c),have=new Set(list.map(x=>x[0]));if(!c.dot)loc.forEach(x=>{if(!have.has(x[0])&&list.length<40)list.push(x)})}
+  const seen=new Set();list=list.filter(x=>!seen.has(x[0])&&seen.add(x[0]));
+  if(!c.dot&&c.pre.length>=2){const sn=SNIP.filter(s=>s[0].startsWith(c.pre)).map(s=>[s[2],'snippet',s[1]]);list.splice(Math.min(2,list.length),0,...sn.slice(0,2))}
+  if(!list.length){hideSug();return}
+  cur=list.slice(0,40);selI=0;kbdSel=false;ctx=c;
+  const tag={function:'fn',class:'class',keyword:'kw',module:'mod',instance:'var',statement:'var',param:'arg',property:'prop',name:'var',snippet:'snip',path:'path'};
+  sug.innerHTML=cur.map((x,i)=>{const n=esc(x[0]),pl=c.pre.length;const lab=x[1]==='snippet'?n:'<b>'+esc(x[0].slice(0,pl))+'</b>'+esc(x[0].slice(pl));return'<button type="button" tabindex="-1" role="option" data-i="'+i+'" class="'+(x[1]==='snippet'?'snip':'')+(i===0?' sel':'')+'">'+lab+'<small>'+(tag[x[1]]||esc(x[1]||''))+'</small></button>'}).join('');
+  sug.classList.add('show');sug.scrollLeft=0;placeSug();
+}
+function placeSug(){
+  const {y}=caretXY(ctx?ctx.from:ta.selectionStart);
+  const below=y+LH+4,vis=edw.scrollTop+edw.clientHeight;
+  const top=(below+50>vis&&y-50>edw.scrollTop)?y-48:below;
+  const vw=edw.clientWidth-gut.offsetWidth-8;sug.style.maxWidth=vw+'px';sug.style.top=top+'px';
+  const x=caretXY(ctx?ctx.from:ta.selectionStart).x-6,w=sug.offsetWidth;
+  sug.style.left=Math.max(edw.scrollLeft+4,Math.min(x,edw.scrollLeft+vw-w))+'px';
+}
+function markSel(){sug.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===selI));const b=sug.children[selI];b&&b.scrollIntoView({block:'nearest',inline:'nearest'})}
+function hideSug(){sug.classList.remove('show');cur=[];kbdSel=false;pendingComp=null}
+sug.addEventListener('pointerdown',e=>e.preventDefault());
+sug.addEventListener('mousedown',e=>e.preventDefault());
+sug.addEventListener('click',e=>{const b=e.target.closest('button');if(b)accept(+b.dataset.i)});
+function accept(i){
+  const x=cur[i],c=ctx;if(!x||!c)return;hideSug();
+  const v=ta.value,p=ta.selectionStart,L=curLine(c.from);
+  let end=p;while(/\w/.test(v[end]||''))end++;
+  if(x[1]==='snippet'){
+    const base=' '.repeat(indOf(L.t));let t=x[2].replace(/\n/g,'\n'+base);const k=t.indexOf('$0');t=t.replace('$0','');
+    ins(t,c.from,end);const cpos=c.from+k;ta.setSelectionRange(cpos,cpos);afterSnip();return;
+  }
+  let t=x[0];const nx=v[end]||'';
+  const callable=(x[1]==='function'||x[1]==='class')&&nx!=='('&&!/^(import|from)\b/.test(L.t.trim());
+  const kwSpace=x[1]==='keyword'&&!['True','False','None','pass','break','continue','else','try','finally'].includes(t)&&nx!==' ';
+  if(callable&&S.close){ins(t+'()',c.from,end);const cp=c.from+t.length+1;ta.setSelectionRange(cp,cp)}
+  else ins(t+(kwSpace?' ':''),c.from,end);
+  afterSnip();
+}
+function afterSnip(){refresh();reveal();ta.focus({preventScroll:true})}
+ta.addEventListener('scroll',()=>{if(ta.scrollTop||ta.scrollLeft){ta.scrollTop=0;ta.scrollLeft=0}});
+edw.addEventListener('scroll',()=>{if(sug.classList.contains('show'))placeSug()},{passive:true});
+
+// ---------- Symbol keys ----------
+const K1=[['Tab','tab','w'],['⇤','dedent','w'],['←','left','w'],['→','right','w'],['↑','up','w'],['↓','down','w'],['(',null],[')',null],['[',null],[']',null],['{',null],['}',null],[':',null],['=',null],['↶','undo','w'],['↷','redo','w']];
+const K2=[['"',null],["'",null],['+',null],['-',null],['*',null],['/',null],['%',null],['<',null],['>',null],['_',null],['#',null],[',',null],['.',null],['!',null],['&',null],['|',null],['@',null],['\\',null],['^',null],['~',null],[';',null],['⏎','enter','w']];
+const kb=(a)=>a.map(([l,act,c],i)=>'<button type="button" tabindex="-1" class="'+(c||'')+'" data-k="'+esc(l)+'" data-a="'+(act||'')+'" aria-label="'+esc(act||l)+'">'+esc(l)+'</button>').join('');
+$('k1').innerHTML=kb(K1);$('k2').innerHTML=kb(K2);
+$('keys').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('keys').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('keys').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(document.activeElement!==ta&&document.activeElement&&document.activeElement.tagName==='INPUT'&&b.dataset.a===''){const i=document.activeElement;i.setRangeText(b.dataset.k,i.selectionStart,i.selectionEnd,'end');return}
+  ta.focus({preventScroll:true});
+  const a=b.dataset.a,k=b.dataset.k,p=ta.selectionStart,v=ta.value;
+  if(a==='tab'){if(sug.classList.contains('show')&&false)accept(selI);else indentSel(1)}
+  else if(a==='dedent')indentSel(-1);
+  else if(a==='left'){const q=Math.max(0,(p===ta.selectionEnd?p:p+1)-1);ta.setSelectionRange(q,q)}
+  else if(a==='right'){const q=Math.min(v.length,ta.selectionEnd+1);ta.setSelectionRange(q,q)}
+  else if(a==='up'||a==='down'){const L=curLine(p),col=p-L.s;let q;if(a==='up'){if(L.s===0)q=0;else{const P=curLine(L.s-1);q=P.s+Math.min(col,P.t.length)}}else{if(L.e>=v.length)q=v.length;else{const N=curLine(L.e+1);q=N.s+Math.min(col,N.t.length)}}ta.setSelectionRange(q,q)}
+  else if(a==='undo'){document.execCommand('undo');refresh()}
+  else if(a==='redo'){document.execCommand('redo');refresh()}
+  else if(a==='enter'){if(S.indent)newlineIndent();else ins('\n')}
+  else{
+    const nx=v[ta.selectionEnd]||'';
+    if(S.close&&CLOSERS.includes(k)&&p===ta.selectionEnd&&nx===k){ta.setSelectionRange(p+1,p+1)}
+    else if(S.close&&PAIR[k]&&!((k==='"'||k==="'")&&/\w/.test(v[p-1]||''))){const mid=v.slice(p,ta.selectionEnd);ins(k+mid+PAIR[k]);ta.setSelectionRange(p+1,p+1+mid.length)}
+    else ins(k);
+    if(k===':')dedentKw();
+  }
+  moveCurl();renderGutCur();reveal();
+  if(a===''&&(k==='.'||k==='_'))queueComp();else if(a!=='')hideSug();else queueComp();
+});
+
+// ---------- Examples, files ----------
+const EX=[
+['Hello + input',`# Hello! Change the code and press Run
+name = input("What is your name? ")
+age = int(input("How old are you? "))
+print(f"Hello, {name}!")
+print(f"In 10 years you will be {age + 10}.")
+`],
+['Loops',`# for and while loops
+for i in range(1, 6):
+    print(i, "x 7 =", i * 7)
+
+n = 10
+total = 0
+while n > 0:
+    total += n
+    n -= 1
+print("Sum of 1..10 =", total)
+`],
+['Functions',`def is_prime(n):
+    """Return True if n is a prime number."""
+    if n < 2:
+        return False
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            return False
+    return True
+
+primes = [n for n in range(50) if is_prime(n)]
+print(primes)
+`],
+['Lists & dicts',`marks = {"Anu": 86, "Rahul": 72, "Meera": 94}
+marks["Arjun"] = 65
+
+for name, mark in sorted(marks.items(), key=lambda kv: kv[1], reverse=True):
+    grade = "A" if mark >= 85 else "B" if mark >= 70 else "C"
+    print(f"{name:<6} {mark:>3}  {grade}")
+
+print("Average:", sum(marks.values()) / len(marks))
+`],
+['Classes',`class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+        return self.balance
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            raise ValueError("Not enough money")
+        self.balance -= amount
+        return self.balance
+
+acc = BankAccount("Sunil", 1000)
+acc.deposit(500)
+print(acc.owner, "has", acc.balance)
+try:
+    acc.withdraw(5000)
+except ValueError as e:
+    print("Error:", e)
+`],
+['Recursion',`def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+def factorial(n):
+    return 1 if n == 0 else n * factorial(n - 1)
+
+print([fib(i) for i in range(15)])
+print("10! =", factorial(10))
+`],
+['Error example',`# This code has a bug on purpose.
+# Run it, then tap "Go to line" in the output.
+numbers = [4, 8, 15]
+for i in range(4):
+    print(numbers[i])
+`],
+['Plot (matplotlib)',`import matplotlib.pyplot as plt
+import math
+
+xs = [x / 10 for x in range(0, 63)]
+plt.plot(xs, [math.sin(x) for x in xs], label="sin")
+plt.plot(xs, [math.cos(x) for x in xs], label="cos")
+plt.legend()
+plt.title("sin and cos")
+plt.show()
+`],
+['NumPy',`import numpy as np
+
+a = np.arange(1, 10).reshape(3, 3)
+print(a)
+print("Transpose:\\n", a.T)
+print("Sum of each column:", a.sum(axis=0))
+`],
+];
+$('ex').innerHTML+=EX.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+'</option>').join('');
+function setCode(t){ins(t,0,ta.value.length);ta.setSelectionRange(0,0);edw.scrollTop=0;edw.scrollLeft=0;moveCurl();renderGut()}
+$('ex').addEventListener('change',e=>{const i=e.target.value;if(i!==''){setCode(EX[i][1]);e.target.value='';ta.blur();hideSug()}});
+$('newf').addEventListener('click',()=>{setCode('');ta.focus()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ta.value);$('copy').textContent='Copied'}catch(e){ta.focus();ta.select();$('copy').textContent='Selected, copy it'}setTimeout(()=>$('copy').textContent='Copy code',1800)});
+
+// ---------- Start ----------
+let initial=EX[0][1];
+try{const s=localStorage.getItem('pyed.code');if(s!=null&&s.trim())initial=s}catch(e){}
+const hot=window.claude&&window.claude.hot;
+function boot(d){
+  if(d&&typeof d.code==='string')initial=d.code;
+  ta.value=initial;measure();applyFs();refresh();
+  if(hot&&hot.snapshot)hot.snapshot(()=>({code:ta.value}));
+}
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measure();moveCurl()});
+new ResizeObserver(()=>{measure();moveCurl();if(sug.classList.contains('show'))placeSug()}).observe(edw);
+startEngine();
+}
+</script>
+</body>
+</html>
