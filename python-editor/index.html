@@ -72,7 +72,7 @@ select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max
 #outHead button{min-height:34px;font-size:13px}
 #oc{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
 #out{overflow:auto;padding:10px 12px;font:14.5px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}
-#out .e{color:var(--err)}#out .m{color:var(--dim);font-family:Inter,sans-serif;font-size:13.5px}#out .u{color:#9fd0ff}#out .r{color:#c9a6ff}
+#out .e{color:var(--err)}#out .okm{color:var(--ok);font-family:Inter,sans-serif;font-size:13.5px}#out .m{color:var(--dim);font-family:Inter,sans-serif;font-size:13.5px}#out .u{color:#9fd0ff}#out .r{color:#c9a6ff}
 #out .jump{color:var(--err);text-decoration:underline;cursor:pointer;background:none;border:0;min-height:0;padding:0;font:inherit}
 #out a{color:var(--acc2)}#out .warn{color:#ffcf70;font-family:Inter,sans-serif;font-size:14px;margin:6px 0}
 #out img{display:block;max-width:100%;background:#fff;border-radius:6px;margin:6px 0}
@@ -82,6 +82,10 @@ select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max
 #repl b{font:600 15px "JetBrains Mono",monospace;color:#c9a6ff}
 #stdinBox{display:none;padding:6px 8px;border-top:1px solid var(--line);background:#14171d;font-size:13px;color:var(--dim)}
 #stdinBox.show{display:block}
+#pkgBox{display:none;padding:6px 8px;border-top:1px solid var(--line);background:#14171d;font-size:13px;color:var(--dim)}
+#pkgBox.show{display:block}#pkgBox .pr{display:flex;gap:6px;margin-top:4px}
+#pkgIn{flex:1;background:#1d2230;color:#fff;border:1px solid #3c4a66;border-radius:7px;min-height:40px;padding:0 10px;font:16px "JetBrains Mono",ui-monospace,monospace}
+#pkgGo{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 #stdin{width:100%;min-height:44px;height:44px;padding:6px 10px;margin-top:4px;resize:vertical}
 .hint{font-size:12.5px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -103,6 +107,7 @@ select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max
   <button class="sm" id="fPlus" aria-label="Bigger text">A+</button>
   <button class="sm" id="copy">Copy code</button>
   <button class="sm" id="newf">New</button>
+  <button class="sm" id="tPkg">Install package</button>
   <button class="sm" id="tStdin">Input box</button>
  </div>
  <div id="main">
@@ -128,6 +133,7 @@ select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max
   <div id="oc">
    <div id="out" aria-live="polite"></div>
    <div>
+    <form id="pkgBox"><span class="hint">pip install · പാക്കേജ് ഇൻസ്റ്റാൾ ചെയ്യാൻ പേര് ടൈപ്പ് ചെയ്യുക</span><div class="pr"><input id="pkgIn" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="e.g. scikit-learn pandas" enterkeyhint="go" aria-label="Package names"><button id="pkgGo">Install</button></div></form>
     <div id="stdinBox"><span class="hint">Lines for input(), one per line. Used only when this browser can't pause for typing. · input() നുള്ള വരികൾ</span><textarea id="stdin" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
     <form id="repl"><b>&gt;&gt;&gt;</b><input id="replIn" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Try a line of Python here" enterkeyhint="go"><button>Go</button></form>
    </div>
@@ -226,6 +232,27 @@ def _repl(src):
         try: _show()
         except Exception: pass
         _flush()
+def _missing(src):
+    import importlib.util
+    try:
+        from pyodide.code import find_imports
+        mods=find_imports(src)
+    except Exception:
+        return '[]'
+    out=[]
+    for m in mods:
+        top=m.split('.')[0]
+        if top in sys.modules or top in sys.builtin_module_names: continue
+        try:
+            if importlib.util.find_spec(top) is None: out.append(top)
+        except Exception: out.append(top)
+    return json.dumps(sorted(set(out)))
+def _ver(name):
+    try:
+        import importlib.metadata as md
+        return md.version(name)
+    except Exception:
+        return ''
 def _complete(src,line,col):
     out=[]
     if _S['jedi']:
@@ -279,6 +306,26 @@ def _complete(src,line,col):
         send({t:'jedi',ok:true});
       }catch(e){send({t:'jedi',ok:false})}
   }
+  const ALIAS={sklearn:'scikit-learn',cv2:'opencv-python',PIL:'Pillow',bs4:'beautifulsoup4',yaml:'pyyaml',skimage:'scikit-image',dateutil:'python-dateutil',Bio:'biopython'};
+  function why(n,msg){
+    msg=String(msg||'');
+    if(/pure Python 3 wheel|pure python wheel|no.*wasm|emscripten/i.test(msg))return n+' needs compiled C code that has no browser (WebAssembly) version, so it cannot run here.';
+    if(/Can't fetch metadata|404|not found|No matching|No known package/i.test(msg))return n+' was not found on PyPI. Check the spelling.';
+    if(/NetworkError|Failed to fetch|fetch/i.test(msg))return 'Could not download '+n+'. Check your internet connection and try again.';
+    const ls=msg.trim().split('\n');return 'Could not install '+n+': '+ls[ls.length-1];
+  }
+  async function install(names,auto){
+    let ok=0;
+    let mp,vf;
+    try{await py.loadPackage('micropip',{messageCallback:()=>{},errorCallback:()=>{}});mp=py.pyimport('micropip');vf=py.globals.get('_ver')}catch(e){send({t:'err',s:'The package installer could not load. Check your internet connection.\n'});return 0}
+    for(const raw of names){
+      const n=ALIAS[raw]||raw;
+      send({t:'sys',s:(auto?'Your code imports '+raw+'. ':'')+'Installing '+n+'… (the first time can take a while)'});
+      try{await mp.install(n);ok++;const v=vf(n);send({t:'ok',s:'✓ Installed '+n+(v?' '+v:'')})}
+      catch(e){send({t:'err',s:why(n,e&&e.message)+'\n'})}
+    }
+    return ok;
+  }
   async function call(fn,...a){
     if(typeof fn.callPromising==='function'&&typeof WebAssembly.Suspending==='function') return await fn.callPromising(...a);
     return fn(...a);
@@ -291,12 +338,18 @@ def _complete(src,line,col):
     if(m.t==='run'){
       let line=0;
       try{
+        if(m.pip&&m.pip.length)await install(m.pip,false);
         if(/^\s*(import|from)\s/m.test(m.src)){
           await py.loadPackagesFromImports(m.src,{messageCallback:s=>send({t:'sys',s}),errorCallback:s=>send({t:'sys',s})});
+          const miss=JSON.parse(py.globals.get('_missing')(m.src));
+          if(miss.length)await install(miss,true);
         }
         line=await call(H.run,m.src,py.toPy(m.stdin||[]));
       }catch(e){send({t:'err',s:String(e&&e.message||e)+'\n'})}
       send({t:'done',id:m.id,line:Number(line)||0});
+    }else if(m.t==='install'){
+      await install(m.names,false);
+      send({t:'done',id:m.id,line:0});
     }else if(m.t==='repl'){
       try{
         if(/^\s*(import|from)\s/m.test(m.src)) await py.loadPackagesFromImports(m.src,{messageCallback:s=>send({t:'sys',s})});
@@ -327,6 +380,7 @@ function onMsg(m){
     case 'out':write(m.s,'');break;
     case 'err':write(m.s,'e');break;
     case 'sys':sysMsg(m.s);break;
+    case 'ok':sysMsg(m.s,'okm');break;
     case 'img':{flush();const im=document.createElement('img');im.alt='Plot from your code';im.src='data:image/png;base64,'+m.s;out.appendChild(im);scrollOut();break}
     case 'input':askInput();break;
     case 'done':finish(m.line);break;
@@ -393,8 +447,18 @@ function run(){
   flush();if(out.childNodes.length)out.appendChild(document.createElement('hr')).style.cssText='border:0;border-top:1px dashed #333a46;margin:8px 0';
   sysMsg('▶ Running main.py','r');
   running=true;setRunBtn();
-  post({t:'run',id:++runId,src:ta.value,stdin:$('stdin').value.split('\n').filter((l,i,a)=>!(i===a.length-1&&l===''))});
+  const pk=pipLines(ta.value);
+  post({t:'run',id:++runId,src:pk.src,pip:pk.names,stdin:$('stdin').value.split('\n').filter((l,i,a)=>!(i===a.length-1&&l===''))});
 }
+const PIPRE=/^[ \t]*(?:[%!]\s*)?(?:python3?\s+-m\s+)?pip3?\s+install\s+(.*)$/;
+function pipNames(t){return t.split(/[\s,]+/).filter(w=>w&&!w.startsWith('-')).map(w=>w.replace(/[<>=!~].*$/,'')).filter(Boolean)}
+function pipLines(src){const names=[];const out=src.split('\n').map(l=>{const m=l.match(PIPRE);if(m){names.push(...pipNames(m[1]));return ''}return l}).join('\n');return{src:out,names}}
+function installPk(names){
+  if(!names.length)return;if(!ready||running){sysMsg(running?'Wait for the program to finish, then install.':'Python is still loading. Try again in a moment.','e');return}
+  hideSug();showOut(true);running=true;setRunBtn();post({t:'install',id:++runId,names});
+}
+$('pkgBox').addEventListener('submit',e=>{e.preventDefault();const i=$('pkgIn'),v=i.value.replace(PIPRE,'$1').replace(/^\s*(pip3?\s+install\s+)/,'');const n=pipNames(v);if(n.length){i.value='';installPk(n)}});
+$('tPkg').addEventListener('click',()=>{const on=!$('pkgBox').classList.contains('show');$('pkgBox').classList.toggle('show',on);$('tPkg').setAttribute('aria-pressed',on);if(on){showOut(true);$('pkgIn').focus()}});
 function stopRun(){
   if(W){W.terminate();W=null;running=false;sysMsg('■ Stopped. Restarting Python…','e');setRunBtn();startEngine()}
   else sysMsg('Stop needs a Web Worker, which this browser blocked. Reload the page to stop.','e');
@@ -403,7 +467,9 @@ $('run').addEventListener('click',run);
 $('clr').addEventListener('click',()=>{out.textContent='';buf=''});
 $('repl').addEventListener('submit',e=>{
   e.preventDefault();const i=$('replIn'),v=i.value;if(!v.trim()||!ready||running)return;
-  hist.push(v);hi=hist.length;i.value='';flush();write('>>> '+v+'\n','r');flush();running=true;setRunBtn();post({t:'repl',id:++runId,src:v});
+  hist.push(v);hi=hist.length;i.value='';flush();write('>>> '+v+'\n','r');flush();
+  const pm=v.match(PIPRE);if(pm){installPk(pipNames(pm[1]));return}
+  running=true;setRunBtn();post({t:'repl',id:++runId,src:v});
 });
 const hist=[];let hi=0;
 $('replIn').addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){$('replIn').value=hist[--hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);$('replIn').value=hist[hi]||''}});
@@ -778,6 +844,19 @@ plt.plot(xs, [math.cos(x) for x in xs], label="cos")
 plt.legend()
 plt.title("sin and cos")
 plt.show()
+`],
+['scikit-learn (ML)',`# Packages install automatically when you import them.
+# You can also write a line like:  pip install scikit-learn
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=1)
+model = DecisionTreeClassifier(random_state=1).fit(X_train, y_train)
+print("Test accuracy:", round(model.score(X_test, y_test), 3))
+print("Prediction for one flower:", model.predict([[5.1, 3.5, 1.4, 0.2]]))
 `],
 ['NumPy',`import numpy as np
 
