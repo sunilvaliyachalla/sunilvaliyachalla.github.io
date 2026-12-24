@@ -36,6 +36,7 @@ header{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-ar
 .tg[aria-pressed=true] i{background:var(--acc)}
 .tg[aria-pressed=true] i::after{transform:translateX(12px);background:#fff}
 .sm{min-height:36px;font-size:14px;border-radius:18px}
+#clrCode{color:#ffb3ad;border-color:#6a3434;background:#2c1d1f;font-weight:600}
 select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max-width:170px}
 #main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
 .edcol{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
@@ -102,6 +103,7 @@ select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max
   <button id="run" disabled title="Run (Ctrl+Enter)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="runIco" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span id="runTx">Run</span></button>
  </header>
  <div class="tools" role="toolbar" aria-label="Editor settings">
+  <button class="sm" id="clrCode" aria-label="Clear all code in the editor">Clear code</button>
   <button class="tg" id="tIndent" aria-pressed="true"><i></i>Auto-indent</button>
   <button class="tg" id="tComp" aria-pressed="true"><i></i>Autocomplete</button>
   <button class="tg" id="tClose" aria-pressed="true"><i></i>Close ( ) " "</button>
@@ -109,7 +111,6 @@ select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max
   <button class="sm" id="fMinus" aria-label="Smaller text">A−</button>
   <button class="sm" id="fPlus" aria-label="Bigger text">A+</button>
   <button class="sm" id="copy">Copy code</button>
-  <button class="sm" id="newf">New</button>
   <button class="sm" id="tPkg">Install package</button>
   <button class="sm" id="tStdin">Input box</button>
  </div>
@@ -889,7 +890,11 @@ print("Sum of each column:", a.sum(axis=0))
 $('ex').innerHTML+=EX.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+'</option>').join('');
 function setCode(t){ins(t,0,ta.value.length);ta.setSelectionRange(0,0);edw.scrollTop=0;edw.scrollLeft=0;moveCurl();renderGut()}
 $('ex').addEventListener('change',e=>{const i=e.target.value;if(i!==''){setCode(EX[i][1]);e.target.value='';ta.blur();hideSug()}});
-$('newf').addEventListener('click',()=>{setCode('');ta.focus()});
+$('clrCode').addEventListener('click',()=>{
+  const b=$('clrCode');if(!ta.value){ta.focus();return}
+  hideSug();errLine=0;setCode('');ta.focus();
+  b.textContent='Cleared · ↶ brings it back';clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Clear code',3000);
+});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ta.value);$('copy').textContent='Copied'}catch(e){ta.focus();ta.select();$('copy').textContent='Selected, copy it'}setTimeout(()=>$('copy').textContent='Copy code',1800)});
 
 // ---------- Start ----------
