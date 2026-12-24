@@ -389,8 +389,22 @@ function dedentCloser(){
   ins(' '.repeat(ni)+m[2],L.s,L.e);
 }
 let handled=false;
+// Pasted or bulk-inserted text goes in exactly as copied: no auto-close, auto-indent or dedent.
+// Android keyboards often deliver a paste as several insertText events in a row, so a short
+// window after the first one keeps the rest of that paste raw too.
+let pasteUntil=0;
+const inPaste=()=>performance.now()<pasteUntil;
+function markPaste(){pasteUntil=performance.now()+400}
+function pasteLike(e){const t=e.inputType||'',d=e.data;if(/^insertFrom/.test(t)||t==='insertReplacementText')return true;if(inPaste())return true;return!!(d&&d.length>1&&(/[\n(){}\[\]"':]/.test(d)||d.length>20))}
+function cleanPaste(t){return t.replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').replace(/[\u200b\ufeff]/g,'')}
+ta.addEventListener('paste',e=>{
+  const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(!t)return;
+  e.preventDefault();hideSug();markPaste();ins(cleanPaste(t));markPaste();reveal();
+});
 ta.addEventListener('beforeinput',e=>{
-  if(prog)return;handled=false;if(!e.cancelable)return;
+  if(prog)return;handled=false;
+  if(pasteLike(e)){markPaste();handled=true;hideSug();return}
+  if(!e.cancelable)return;
   const t=e.inputType,a=ta.selectionStart,b=ta.selectionEnd,v=ta.value;
   if((t==='insertLineBreak'||t==='insertParagraph')&&S.indent){e.preventDefault();handled=true;newlineIndent();hideSug();return}
   if(t==='insertText'&&e.data&&e.data.length===1&&S.close){
@@ -413,6 +427,7 @@ ta.addEventListener('beforeinput',e=>{
 ta.addEventListener('input',e=>{
   if(prog)return;
   const t=e.inputType;
+  if(!handled&&pasteLike(e)){markPaste();handled=true}
   if(!handled){
     if((t==='insertLineBreak'||t==='insertParagraph'||(t==='insertText'&&e.data==='\n'))&&S.indent){
       const p=ta.selectionStart,prevL=curLine(p-1),cp=codePart(prevL.t);let ind=indOf(prevL.t);
@@ -425,7 +440,8 @@ ta.addEventListener('input',e=>{
   }
   handled=false;
   refresh();
-  afterEdit(e.data||'');
+  if(inPaste()){reveal();hideSug()}
+  else afterEdit(e.data||'');
 });
 ta.addEventListener('compositionend',()=>{setTimeout(()=>afterEdit(''),0)});
 function afterEdit(d){
