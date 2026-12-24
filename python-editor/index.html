@@ -891,14 +891,14 @@ print("Sum of each column:", a.sum(axis=0))
 $('ex').innerHTML+=EX.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+'</option>').join('');
 function setCode(t){ins(t,0,ta.value.length);ta.setSelectionRange(0,0);edw.scrollTop=0;edw.scrollLeft=0;moveCurl();renderGut()}
 $('ex').addEventListener('change',e=>{const i=e.target.value;if(i!==''){setCode(EX[i][1]);e.target.value='';ta.blur();hideSug()}});
-// Clear code: empties the editor. For 5 seconds the button offers Undo to put the code back.
+// Clear code: empties the editor. For 8 seconds the button offers Undo to put the code back.
 let clrPrev=null,clrT=0;
 $('clrCode').addEventListener('click',()=>{
   const b=$('clrCode');clearTimeout(clrT);
   if(clrPrev!=null){const t=clrPrev;clrPrev=null;b.textContent='Clear code';setCode(t);return}
   if(!ta.value){ta.focus();return}
   clrPrev=ta.value;hideSug();errLine=0;setCode('');ta.focus();
-  b.textContent='Undo';clrT=setTimeout(()=>{clrPrev=null;b.textContent='Clear code'},5000);
+  b.textContent='Undo';clrT=setTimeout(()=>{clrPrev=null;b.textContent='Clear code'},8000);
 });
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ta.value);$('copy').textContent='Copied'}catch(e){ta.focus();ta.select();$('copy').textContent='Selected, copy it'}setTimeout(()=>$('copy').textContent='Copy code',1800)});
 
