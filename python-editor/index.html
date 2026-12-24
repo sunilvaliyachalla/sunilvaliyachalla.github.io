@@ -36,7 +36,8 @@ header{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-ar
 .tg[aria-pressed=true] i{background:var(--acc)}
 .tg[aria-pressed=true] i::after{transform:translateX(12px);background:#fff}
 .sm{min-height:36px;font-size:14px;border-radius:18px}
-#clrCode{color:#ffb3ad;border-color:#6a3434;background:#2c1d1f;font-weight:600}
+#clrCode{flex:none;color:#ffb3ad;border-color:#6a3434;background:#2c1d1f;font-weight:600;font-size:14px;padding:0 10px;white-space:nowrap}
+@media(max-width:430px){header{gap:6px}.logo .fn{display:none}#run{min-width:74px;padding:0 10px}#clrCode{font-size:13px;padding:0 8px}}
 select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max-width:170px}
 #main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
 .edcol{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
@@ -97,13 +98,13 @@ select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max
 <body>
 <div id="app">
  <header>
-  <div class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M15.8 2c-7 0-6.6 3-6.6 3v3.2h6.8v1H6.6S2 8.7 2 15.9s4 6.9 4 6.9h2.4v-3.3s-.1-4 4-4h6.8s3.8.1 3.8-3.7V5.6S23.6 2 15.8 2zm-3.7 2.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill="#4b8fd6"/><path d="M16.2 30c7 0 6.6-3 6.6-3v-3.2H16v-1h9.4s4.6.5 4.6-6.7-4-6.9-4-6.9h-2.4v3.3s.1 4-4 4h-6.8s-3.8-.1-3.8 3.7v6.2S8.4 30 16.2 30zm3.7-2.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z" fill="#ffd43b"/></svg>main.py</div>
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M15.8 2c-7 0-6.6 3-6.6 3v3.2h6.8v1H6.6S2 8.7 2 15.9s4 6.9 4 6.9h2.4v-3.3s-.1-4 4-4h6.8s3.8.1 3.8-3.7V5.6S23.6 2 15.8 2zm-3.7 2.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill="#4b8fd6"/><path d="M16.2 30c7 0 6.6-3 6.6-3v-3.2H16v-1h9.4s4.6.5 4.6-6.7-4-6.9-4-6.9h-2.4v3.3s.1 4-4 4h-6.8s-3.8-.1-3.8 3.7v6.2S8.4 30 16.2 30zm3.7-2.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z" fill="#ffd43b"/></svg><span class="fn">main.py</span></div>
   <div id="status">Loading Python…</div>
   <button id="pkgHead" aria-label="Install package (pip)" title="Install package (pip install)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 14.5 4.5v7L8 15 1.5 11.5v-7zM8 1v7m6.5-3.5L8 8 1.5 4.5M8 8v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>pip</button>
+  <button id="clrCode" aria-label="Clear all code in the editor" title="Clear all code">Clear code</button>
   <button id="run" disabled title="Run (Ctrl+Enter)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="runIco" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span id="runTx">Run</span></button>
  </header>
  <div class="tools" role="toolbar" aria-label="Editor settings">
-  <button class="sm" id="clrCode" aria-label="Clear all code in the editor">Clear code</button>
   <button class="tg" id="tIndent" aria-pressed="true"><i></i>Auto-indent</button>
   <button class="tg" id="tComp" aria-pressed="true"><i></i>Autocomplete</button>
   <button class="tg" id="tClose" aria-pressed="true"><i></i>Close ( ) " "</button>
@@ -890,10 +891,14 @@ print("Sum of each column:", a.sum(axis=0))
 $('ex').innerHTML+=EX.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+'</option>').join('');
 function setCode(t){ins(t,0,ta.value.length);ta.setSelectionRange(0,0);edw.scrollTop=0;edw.scrollLeft=0;moveCurl();renderGut()}
 $('ex').addEventListener('change',e=>{const i=e.target.value;if(i!==''){setCode(EX[i][1]);e.target.value='';ta.blur();hideSug()}});
+// Clear code: empties the editor. For 5 seconds the button offers Undo to put the code back.
+let clrPrev=null,clrT=0;
 $('clrCode').addEventListener('click',()=>{
-  const b=$('clrCode');if(!ta.value){ta.focus();return}
-  hideSug();errLine=0;setCode('');ta.focus();
-  b.textContent='Cleared · ↶ brings it back';clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Clear code',3000);
+  const b=$('clrCode');clearTimeout(clrT);
+  if(clrPrev!=null){const t=clrPrev;clrPrev=null;b.textContent='Clear code';setCode(t);return}
+  if(!ta.value){ta.focus();return}
+  clrPrev=ta.value;hideSug();errLine=0;setCode('');ta.focus();
+  b.textContent='Undo';clrT=setTimeout(()=>{clrPrev=null;b.textContent='Clear code'},5000);
 });
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ta.value);$('copy').textContent='Copied'}catch(e){ta.focus();ta.select();$('copy').textContent='Selected, copy it'}setTimeout(()=>$('copy').textContent='Copy code',1800)});
 

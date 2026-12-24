@@ -35,7 +35,8 @@ header{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-ar
 .tg[aria-pressed=true] i{background:var(--acc)}
 .tg[aria-pressed=true] i::after{transform:translateX(12px);background:#fff}
 .sm{min-height:36px;font-size:14px;border-radius:18px}
-#clrCode{color:#ffb3ad;border-color:#6a3434;background:#2c1d1f;font-weight:600}
+#clrCode{flex:none;color:#ffb3ad;border-color:#6a3434;background:#2c1d1f;font-weight:600;font-size:14px;padding:0 10px;white-space:nowrap}
+@media(max-width:430px){header{gap:6px}.logo .fn{display:none}#run{min-width:74px;padding:0 10px}#clrCode{font-size:13px;padding:0 8px}}
 select.sm{background:var(--pan2);border:1px solid var(--line);padding:0 10px;max-width:190px}
 a.sm{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);color:#9fd0ff;text-decoration:none;background:var(--pan2)}
 #main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
@@ -88,12 +89,12 @@ a.sm{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line)
 <body>
 <div id="app">
  <header>
-  <div class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><g fill="#e07b39"><circle cx="16" cy="16" r="10.5"/><g id="tooth"><rect x="14.3" y="1.5" width="3.4" height="5" rx="1"/></g><use href="#tooth" transform="rotate(45 16 16)"/><use href="#tooth" transform="rotate(90 16 16)"/><use href="#tooth" transform="rotate(135 16 16)"/><use href="#tooth" transform="rotate(180 16 16)"/><use href="#tooth" transform="rotate(225 16 16)"/><use href="#tooth" transform="rotate(270 16 16)"/><use href="#tooth" transform="rotate(315 16 16)"/></g><circle cx="16" cy="16" r="6.2" fill="#1c1f26"/><text x="16" y="19.6" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="10" fill="#ffb38a">rs</text></svg>main.rs</div>
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><g fill="#e07b39"><circle cx="16" cy="16" r="10.5"/><g id="tooth"><rect x="14.3" y="1.5" width="3.4" height="5" rx="1"/></g><use href="#tooth" transform="rotate(45 16 16)"/><use href="#tooth" transform="rotate(90 16 16)"/><use href="#tooth" transform="rotate(135 16 16)"/><use href="#tooth" transform="rotate(180 16 16)"/><use href="#tooth" transform="rotate(225 16 16)"/><use href="#tooth" transform="rotate(270 16 16)"/><use href="#tooth" transform="rotate(315 16 16)"/></g><circle cx="16" cy="16" r="6.2" fill="#1c1f26"/><text x="16" y="19.6" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="10" fill="#ffb38a">rs</text></svg><span class="fn">main.rs</span></div>
   <div id="status">Ready</div>
+  <button id="clrCode" aria-label="Clear all code in the editor" title="Clear all code">Clear code</button>
   <button id="run" title="Run (Ctrl+Enter)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="runIco" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span id="runTx">Run</span></button>
  </header>
  <div class="tools" role="toolbar" aria-label="Editor settings">
-  <button class="sm" id="clrCode" aria-label="Clear all code in the editor">Clear code</button>
   <button class="tg" id="tIndent" aria-pressed="true"><i></i>Auto-indent</button>
   <button class="tg" id="tComp" aria-pressed="true"><i></i>Autocomplete</button>
   <button class="tg" id="tClose" aria-pressed="true"><i></i>Close ( ) " "</button>
@@ -821,10 +822,14 @@ $('ex').innerHTML+=EX.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+'</option>')
 function setCode(t){errLine=0;ins(t,0,ta.value.length);ta.setSelectionRange(0,0);edw.scrollTop=0;edw.scrollLeft=0;moveCurl();renderGut()}
 $('ex').addEventListener('change',e=>{const i=e.target.value;if(i!==''){setCode(EX[i][1]);if(EX[i][2]){$('stdin').value=EX[i][2];toggleStdin(true)}e.target.value='';ta.blur();hideSug()}});
 $('newf').addEventListener('click',()=>{setCode('fn main() {\n    \n}\n');ta.setSelectionRange(16,16);ta.focus()});
+// Clear code: empties the editor. For 5 seconds the button offers Undo to put the code back.
+let clrPrev=null,clrT=0;
 $('clrCode').addEventListener('click',()=>{
-  const b=$('clrCode');if(!ta.value){ta.focus();return}
-  hideSug();errLine=0;setCode('');ta.focus();
-  b.textContent='Cleared · ↶ brings it back';clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Clear code',3000);
+  const b=$('clrCode');clearTimeout(clrT);
+  if(clrPrev!=null){const t=clrPrev;clrPrev=null;b.textContent='Clear code';setCode(t);return}
+  if(!ta.value){ta.focus();return}
+  clrPrev=ta.value;hideSug();errLine=0;setCode('');ta.focus();
+  b.textContent='Undo';clrT=setTimeout(()=>{clrPrev=null;b.textContent='Clear code'},5000);
 });
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ta.value);$('copy').textContent='Copied'}catch(e){ta.focus();ta.select();$('copy').textContent='Selected, copy it'}setTimeout(()=>$('copy').textContent='Copy code',1800)});
 
